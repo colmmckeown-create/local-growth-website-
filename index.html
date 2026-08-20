@@ -132,6 +132,7 @@
   .price-card ul { list-style:none; display:grid; gap:10px; margin-bottom:var(--space-lg); flex:1; }
   .price-card li { font-size:13.5px; color:var(--color-secondary); padding-left:22px; position:relative; }
   .price-card li::before { content:"✓"; position:absolute; left:0; color:var(--color-primary); font-weight:800; }
+  .price-card .price-note { font-size:12px; color:var(--color-secondary); margin-top:8px; }
   @media (max-width:900px){ .price-grid{ grid-template-columns:1fr; } }
 
   /* Process */
@@ -280,7 +281,7 @@
     <div class="price-grid">
       <div class="price-card">
         <h3>Website</h3>
-        <div class="amount">From €1,000</div>
+        <div class="amount">From €1,000*</div>
         <span class="unit">one-time</span>
         <ul>
           <li>Modern, mobile-friendly website</li>
@@ -288,6 +289,7 @@
           <li>SEO-ready page structure</li>
           <li>Delivered in 5-10 business days</li>
         </ul>
+        <p class="price-note">*Pricing depends on number of pages and content migration requirements.</p>
       </div>
       <div class="price-card">
         <h3>Website Care Plan</h3>
@@ -298,7 +300,7 @@
           <li>Speed optimisation</li>
           <li>Up to 1hr/month content support</li>
           <li>Missed call? We text them back on WhatsApp</li>
-          <li>Instant WhatsApp alert the moment a new enquiry comes in</li>
+          <li>Instant WhatsApp alert the moment a new enquiry comes in (to both you and the prospect)</li>
         </ul>
       </div>
     </div>
