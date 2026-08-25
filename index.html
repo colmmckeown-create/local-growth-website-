@@ -66,6 +66,21 @@
   header { position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--color-border); }
   nav { display:flex; align-items:center; justify-content:space-between; padding:18px clamp(20px,5vw,var(--space-3xl)); max-width:1180px; margin:0 auto; }
   .logo { display:flex; align-items:center; text-decoration:none; }
+
+  /* Scroll-to-top — inverted brand button (navy, gold icon) */
+  .scroll-top-btn {
+    position:fixed; right:24px; bottom:24px; z-index:45;
+    width:48px; height:48px; border-radius:50%; border:none;
+    background:var(--color-primary); color:var(--color-accent);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 24px var(--accent-glow); cursor:pointer;
+    opacity:0; transform:translateY(12px); pointer-events:none;
+    transition:opacity 700ms ease, transform 200ms ease, filter 200ms ease;
+  }
+  .scroll-top-btn.is-visible { opacity:1; transform:translateY(0); pointer-events:auto; }
+  .scroll-top-btn:hover { filter:brightness(1.3); transform:translateY(-2px); }
+  .scroll-top-btn:focus-visible { outline:2px solid var(--color-ring); outline-offset:2px; }
+  @media (max-width:640px){ .scroll-top-btn{ right:16px; bottom:16px; width:44px; height:44px; } }
   .logo svg { display:block; flex-shrink:0; }
   .navlinks { display:flex; gap:32px; font-weight:600; font-size:14.5px; }
   .navlinks a { text-decoration:none; opacity:0.72; }
@@ -360,6 +375,25 @@
 <footer>
   © 2026 Local Growth · The Tara Building, Tara Street, Dublin 2, Ireland · colm@localgrowth.io · <a href="https://www.instagram.com/localgrowthwebsites/" target="_blank" rel="noopener">Instagram</a>
 </footer>
+
+<button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
+<script>
+  (function(){
+    var btn = document.getElementById('scrollTopBtn');
+    if (!btn) return;
+    var onScroll = function(){
+      if (window.scrollY > 500) { btn.classList.add('is-visible'); }
+      else { btn.classList.remove('is-visible'); }
+    };
+    window.addEventListener('scroll', onScroll, { passive:true });
+    onScroll();
+    btn.addEventListener('click', function(){
+      window.scrollTo({ top:0, behavior:'smooth' });
+    });
+  })();
+</script>
 
 </body>
 </html>
