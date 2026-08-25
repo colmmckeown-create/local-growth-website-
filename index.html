@@ -52,7 +52,7 @@
   }
 
   /* --- component specs (from MASTER.md) --- */
-  .btn { display:inline-flex; align-items:center; gap:8px; font-family:var(--f-body); font-weight:700; font-size:15px; padding:14px 26px; border-radius:8px; text-decoration:none; border:none; transition:all 200ms ease; }
+  .btn { display:inline-flex; align-items:center; gap:8px; font-family:var(--f-body); font-weight:700; font-size:15px; padding:14px 26px; border-radius:8px; text-decoration:none; border:none; transition:all 200ms ease; white-space:nowrap; flex-shrink:0; }
   .btn-primary { background:var(--color-accent); color:var(--color-primary); box-shadow:0 10px 24px var(--accent-glow); }
   .btn-primary:hover { filter:brightness(1.05); transform:translateY(-1px); }
   .btn-secondary { background:transparent; color:var(--color-primary); border:2px solid var(--color-border); }
@@ -71,6 +71,7 @@
   .navlinks a { text-decoration:none; opacity:0.72; }
   .navlinks a:hover { opacity:1; }
   @media (max-width:760px){ .navlinks{ display:none; } }
+  @media (max-width:480px){ .logo svg{ width:220px; height:auto; } }
 
   /* Hero — 60-80% of viewport, one dominant CTA, human-scaled bold type (not oversized 900-weight) */
   .hero { padding: clamp(72px,13vh,140px) 0 clamp(56px,9vh,96px); text-align:center; position:relative; overflow:hidden; }
@@ -188,7 +189,7 @@
       <a href="#proof">Work</a>
       <a href="#faq">FAQ</a>
     </div>
-    <a href="#contact" class="btn btn-primary" style="padding:10px 20px; font-size:13.5px;">Book A Call</a>
+    <a href="#contact" class="btn btn-primary">Book A Call</a>
   </nav>
 </header>
 
@@ -296,11 +297,12 @@
         <div class="amount">€97</div>
         <span class="unit">per month</span>
         <ul>
-          <li>Updates, security, and daily backups</li>
-          <li>Speed optimisation</li>
-          <li>Up to 1hr/month content support</li>
           <li>Missed call? We text them back on WhatsApp</li>
           <li>Instant WhatsApp alert the moment a new enquiry comes in (to both you and the prospect)</li>
+          <li>Monthly performance report — traffic, conversions &amp; enquiries, tracked for you</li>
+          <li>Up to 1hr/month content support</li>
+          <li>Updates, security, and daily backups</li>
+          <li>Speed optimisation</li>
         </ul>
       </div>
     </div>
