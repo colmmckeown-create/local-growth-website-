@@ -65,7 +65,7 @@
   /* Nav — single dominant CTA + sticky nav CTA per Hero-Centric pattern */
   header { position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--color-border); }
   nav { display:flex; align-items:center; justify-content:space-between; padding:18px clamp(20px,5vw,var(--space-3xl)); max-width:1180px; margin:0 auto; }
-  .logo { display:flex; align-items:center; }
+  .logo { display:flex; align-items:center; text-decoration:none; }
   .logo svg { display:block; flex-shrink:0; }
   .navlinks { display:flex; gap:32px; font-weight:600; font-size:14.5px; }
   .navlinks a { text-decoration:none; opacity:0.72; }
@@ -170,7 +170,7 @@
 
 <header>
   <nav>
-    <div class="logo">
+    <a href="/" class="logo" aria-label="Local Growth Websites — back to home">
       <svg width="326" height="88" viewBox="0 0 460 124" aria-hidden="true" focusable="false">
         <rect width="460" height="124" rx="20" fill="#ffffff"></rect>
         <g transform="translate(20,32) scale(0.6)">
@@ -182,7 +182,7 @@
         </g>
         <text x="86" y="70" font-family="Caprasimo, 'Segoe UI', sans-serif" font-size="30" fill="#08003F">Local <tspan fill="#D89A2A">Growth</tspan></text>
       </svg>
-    </div>
+    </a>
     <div class="navlinks">
       <a href="#system">What You Get</a>
       <a href="#pricing">Pricing</a>
@@ -197,7 +197,7 @@
   <div class="wrap hero-inner">
     <div class="eyebrow">For Irish Service Businesses</div>
     <h1>Your Website Should <span class="accent">Deliver Enquiries.</span></h1>
-    <p class="sub">Not just sit there. Local Growth builds modern websites and simple dashboards for service businesses — built to turn visitors into enquiries, not just look nice.</p>
+    <p class="sub">Not just sit there. Local Growth Websites builds modern websites backed by a Care Plan that keeps them working — built to turn visitors into enquiries, not just look nice.</p>
     <div class="hero-ctas">
       <a href="#contact" class="btn btn-primary">Book A Call</a>
       <a href="#proof" class="btn btn-secondary">See Our Work</a>
