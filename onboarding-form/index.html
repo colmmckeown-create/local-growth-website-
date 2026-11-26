@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  CLIENT ONBOARDING WIZARD
+
+  Standalone page. No nav, no footer, its own visual world. It is not linked
+  from anywhere on the site: it is a link you send a client after they have
+  paid, or drive yourself on a call.
+
+  Deliberately NOT asked here, because they are the agency's call and not the
+  client's: which pages get built, what the site should look like, and which
+  websites they like. Asking a client to art-direct the build is how you end
+  up building the wrong thing politely.
+
+  Industry branching lives in onboarding-industries.js. Picking an industry
+  reveals two extra steps written for that trade and hides every other branch.
+
+  Required fields are the ones you genuinely cannot start without. Everything
+  else posts empty, so nobody is made to type "N/A" into a box that does not
+  apply. Fields can also be required conditionally (data-hide-if), which is how
+  a fully-online business never sees a street address.
+
+  Answers autosave to localStorage, so a client can close the tab and come back
+  days later. Cleared on submit. Submission posts to onboarding-apps-script.gs.
+
+  SET UP: everything you must change is marked PASTE_ or BRAND below.
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Project Onboarding | Local Growth</title>
+  <meta name="description" content="Everything we need to start building. About 15 minutes, and it saves as you go." />
+  <meta name="theme-color" content="#08003f" />
+
+  <!-- Keep this. The page holds client business data and should never be
+       indexed. Also leave it out of sitemap.xml and disallow it in robots.txt. -->
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       BRAND. These six values are the whole theme. Change them and
+       the page is yours: near-black canvas, one accent colour used
+       for selection, progress and atmosphere.
+       ============================================================ */
+
+    :root {
+      --ink: #06002e;          /* page background: Local Growth deep navy */
+      --white: #ffffff;
+      --accent-deep: #d89a2a;  /* BRAND: darkest accent, progress bar start */
+      --accent: #ffc050;       /* BRAND: main accent */
+      --accent-bright: #ffc050;/* BRAND: selection borders, gradient text */
+      --accent-soft: #ffd88a;  /* BRAND: small text on dark, links, ticks */
+
+      --text: #faf1d5;
+      --muted: #a7a3c2;
+      --muted-2: #6f6a92;
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(255, 255, 255, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ink);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { overflow-x: hidden; }
+
+    button, input, textarea, select { font-family: inherit; }
+
+    /* ---------- Blurred light streaks. The entire "cinematic" look is
+         three rotated gradients behind a 76px blur. Nothing else. ---------- */
+
+    .streak {
+      position: absolute;
+      pointer-events: none;
+      width: 72vw;
+      height: 78vw;
+      max-width: 1050px;
+      max-height: 1150px;
+      background: linear-gradient(132deg,
+        transparent 30%,
+        rgba(216, 154, 42, 0.26) 46%,
+        rgba(255, 192, 80, 0.52) 50%,
+        rgba(216, 154, 42, 0.26) 54%,
+        transparent 72%);
+      filter: blur(76px);
+      opacity: 0.8;
+      z-index: 0;
+    }
+    .streak-left { top: -30%; left: -30%; transform: rotate(4deg); }
+    .streak-mid { top: -44%; right: -22%; opacity: 0.3; }
+    .streak-low { bottom: -46%; left: -16%; opacity: 0.26; transform: rotate(-6deg); }
+
+    /* ---------- Logo, top left. Not a nav. ---------- */
+
+    .ob-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 14px 4% 22px;
+      /* Solid navy behind the logo, fading out below it, so step content
+         that scrolls up never shows through the wordmark. */
+      background: linear-gradient(to bottom, var(--ink) 0%, var(--ink) 70%, rgba(6, 0, 46, 0) 100%);
+      pointer-events: none;
+    }
+    .ob-header a { pointer-events: auto; }
+    .ob-header img { height: 62px; width: auto; display: block; margin-left: -6px; }
+    .wordmark {
+      display: inline-block;
+      font-family: Caprasimo, Georgia, serif;
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--text);
+      text-decoration: none;
+      padding-top: 16px;
+    }
+    .wordmark em { font-style: normal; color: var(--accent-bright); }
+
+    /* ---------- Hairline progress bar pinned to the very top ---------- */
+
+    .ob-progress {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.07);
+      z-index: 120;
+    }
+    .ob-progress-fill {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+      box-shadow: 0 0 12px rgba(216, 154, 42, 0.55);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ---------- Stage ---------- */
+
+    .ob {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 128px 0 96px;
+      background: var(--ink);
+      overflow: hidden;
+    }
+
+    .ob-shell {
+      position: relative;
+      z-index: 1;
+      width: min(680px, 92%);
+    }
+
+    /* ---------- Slides. Only the active step renders. ---------- */
+
+    .ob-step { display: none; }
+    .ob-step.is-active {
+      display: block;
+      animation: stepIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .ob-step.is-active.from-back { animation-name: stepInBack; }
+
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes stepInBack {
+      from { opacity: 0; transform: translateY(-14px) scale(0.985); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* section name on the left, running count on the right */
+    .step-count {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin-bottom: 14px;
+    }
+    .step-count .sec { color: var(--accent-soft); }
+    .step-count .num { flex: none; letter-spacing: 0.12em; }
+
+    .ob-title {
+      font-size: clamp(1.6rem, 4.2vw, 2.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      font-family: Poppins, Inter, sans-serif;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--white);
+    }
+    .ob-title .accent {
+      background: linear-gradient(90deg, var(--accent-bright), var(--accent-soft));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .ob-sub {
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.55;
+      margin: 0 0 28px;
+      max-width: 56ch;
+    }
+    .ob-sub + .ob-sub { margin-top: -16px; }
+
+    /* ---------- Welcome. No panel, no bullets, no boxed callout. ---------- */
+
+    .ob-open { padding-top: 4px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 16px 8px 13px;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      margin-bottom: 26px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .pill i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      box-shadow: 0 0 10px rgba(255, 216, 138, 0.9);
+      flex: none;
+    }
+
+    .ob-open .ob-title { margin-bottom: 16px; }
+    .ob-open .ob-sub { font-size: 16px; max-width: 52ch; margin-bottom: 18px; }
+    .ob-open .ob-sub:last-of-type { margin-bottom: 34px; }
+
+    /* ---------- Choice cards ---------- */
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .choice-grid.cols-1 { grid-template-columns: 1fr; }
+    .choice-full { grid-column: 1 / -1; }
+
+    .choice {
+      position: relative;
+      display: block;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 17px 44px 17px 18px;
+      color: var(--text);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+    .choice:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.055);
+      transform: translateY(-1px);
+    }
+    .choice b {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--white);
+    }
+    .choice span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+    .choice.compact { padding: 15px 44px 15px 18px; }
+    .choice.compact b { font-size: 14.5px; }
+
+    .choice.is-selected {
+      border-color: rgba(255, 192, 80, 0.85);
+      background: rgba(216, 154, 42, 0.14);
+      box-shadow: 0 0 0 1px rgba(255, 192, 80, 0.35), 0 14px 40px -18px rgba(216, 154, 42, 0.9);
+    }
+    .choice .tick {
+      position: absolute;
+      top: 50%;
+      right: 16px;
+      transform: translateY(-50%) scale(0.7);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      color: #fff;
+      font-size: 12px;
+      line-height: 20px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1.4, 0.4, 1);
+    }
+    .choice.is-selected .tick { opacity: 1; transform: translateY(-50%) scale(1); }
+
+    /* ---------- Typed fields ---------- */
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field-row.cols-1 { grid-template-columns: 1fr; }
+    .field-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .field-row:last-of-type { margin-bottom: 26px; }
+    .field-row.is-hidden { display: none; }
+
+    .field { display: block; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin-bottom: 8px;
+    }
+    .field label .opt {
+      letter-spacing: 0.04em;
+      text-transform: none;
+      font-weight: 500;
+      color: rgba(92, 100, 120, 0.75);
+      font-size: 11.5px;
+      margin-left: 6px;
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 16px;
+      color: var(--white);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
+      font-size: 15.5px;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: var(--muted-2); }
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: rgba(255, 192, 80, 0.8);
+      background: rgba(216, 154, 42, 0.09);
+      box-shadow: 0 0 0 3px rgba(216, 154, 42, 0.18);
+    }
+    .field.has-error input,
+    .field.has-error textarea { border-color: rgba(255, 105, 105, 0.7); }
+
+    .ob-err {
+      display: none;
+      color: #ff8b8b;
+      font-size: 13.5px;
+      margin: -12px 0 20px;
+    }
+    .ob-step.show-error .ob-err { display: block; }
+
+    /* ---------- Quiet instruction text. Not a boxed callout. ---------- */
+
+    .note {
+      margin: -8px 0 24px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--muted-2);
+      max-width: 60ch;
+    }
+    .note b { color: var(--muted); font-weight: 600; }
+
+    /* ---------- Repeatable link rows ---------- */
+
+    .repeat { margin-bottom: 14px; }
+    .repeat-row {
+      display: grid;
+      grid-template-columns: 1fr 210px 38px;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .repeat-row input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 15px;
+      font-size: 15.5px;
+      color: var(--white);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .repeat-row input::placeholder { color: var(--muted-2); }
+    .repeat-row input:focus {
+      outline: none;
+      border-color: rgba(255, 192, 80, 0.8);
+      background: rgba(216, 154, 42, 0.09);
+      box-shadow: 0 0 0 3px rgba(216, 154, 42, 0.18);
+    }
+    .repeat-del {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: none;
+      color: var(--muted-2);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .repeat-del:hover { color: #ff8b8b; border-color: rgba(255, 105, 105, 0.5); }
+    /* A lone row has nothing to remove, so its button becomes a spacer.
+       Toggled in JS, NOT :first-child, or you could never delete the first
+       of three links. */
+    .repeat.is-solo .repeat-del { visibility: hidden; }
+
+    .repeat-add {
+      background: none;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 13px 18px;
+      cursor: pointer;
+      margin-bottom: 26px;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .repeat-add:hover {
+      color: var(--white);
+      border-color: rgba(255, 192, 80, 0.7);
+      background: rgba(216, 154, 42, 0.08);
+    }
+
+    /* ---------- Nav ---------- */
+
+    .ob-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-white {
+      background: var(--white);
+      color: #06070c;
+      border: none;
+      border-radius: 13px;
+      padding: 16px 40px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      box-shadow: 0 14px 40px -16px rgba(255, 255, 255, 0.5);
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 20px 48px -16px rgba(255, 255, 255, 0.62); }
+    .btn-white:active { transform: translateY(0); }
+    .btn-white[disabled] { opacity: 0.55; cursor: default; transform: none; }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14.5px;
+      cursor: pointer;
+      padding: 10px 2px;
+      transition: color 0.18s ease;
+    }
+    .btn-back:hover { color: var(--white); }
+
+    .ob-hint {
+      margin: 18px 0 0;
+      font-size: 13px;
+      color: var(--muted-2);
+      line-height: 1.55;
+    }
+
+    /* ---------- Autosave badge, bottom left ---------- */
+
+    .save-pill {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      z-index: 130;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(6, 0, 40, 0.86);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      color: var(--muted-2);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+    }
+    .save-pill.is-shown { opacity: 1; transform: none; }
+    .save-pill.is-saving { color: var(--accent-soft); }
+    .save-pill i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: none;
+    }
+
+    /* ---------- Resume ribbon ---------- */
+
+    .resume {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border: 1px solid rgba(255, 192, 80, 0.4);
+      background: rgba(216, 154, 42, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+    }
+    .resume.is-shown { display: flex; }
+    .resume p { margin: 0; font-size: 13.5px; color: var(--text); flex: 1 1 260px; line-height: 1.5; }
+    .resume button {
+      background: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .resume button:hover { border-color: rgba(255, 192, 80, 0.8); background: rgba(216, 154, 42, 0.16); }
+    .resume button.primary { background: var(--white); color: #06070c; border-color: var(--white); font-weight: 600; }
+
+    /* ---------- Final step ---------- */
+
+    .done-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(216, 154, 42, 0.16);
+      border: 1px solid rgba(255, 192, 80, 0.5);
+      color: var(--accent-soft);
+      font-size: 20px;
+      margin-bottom: 20px;
+      animation: popIn 0.45s cubic-bezier(0.22, 1.4, 0.4, 1) both 0.15s;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .next-list { list-style: none; margin: 0 0 26px; padding: 0; }
+    .next-list li {
+      display: flex;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .next-list li:first-child { border-top: 1px solid var(--line); }
+    .next-list em {
+      flex: none;
+      font-style: normal;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-soft);
+      width: 26px;
+      padding-top: 3px;
+    }
+    .next-list b { display: block; font-size: 15px; color: var(--white); font-weight: 600; margin-bottom: 3px; }
+    .next-list span { display: block; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+
+    .done-lines {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .done-lines a {
+      flex: 1 1 200px;
+      display: block;
+      padding: 13px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-decoration: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .done-lines a:hover { border-color: var(--line-strong); background: rgba(255,255,255,0.03); }
+    .done-lines small {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin-bottom: 4px;
+    }
+    .done-lines b { font-size: 14.5px; color: var(--text); font-weight: 500; }
+
+    @media (max-width: 760px) {
+      .field-row.cols-3 { grid-template-columns: 1fr 1fr; }
+      .repeat-row { grid-template-columns: 1fr 38px; }
+      .repeat-row input:nth-child(2) { grid-column: 1 / 2; }
+      .repeat-row .repeat-del { grid-row: 1; grid-column: 2; }
+    }
+
+    @media (max-width: 620px) {
+      .choice-grid { grid-template-columns: 1fr; }
+      .field-row, .field-row.cols-3 { grid-template-columns: 1fr; }
+      .ob { padding: 108px 0 96px; }
+      .ob-nav { flex-wrap: wrap; }
+      .ob-nav .btn-white { flex: 1 1 auto; padding: 16px 20px; order: 3; }
+      .ob-nav .btn-back { order: 1; }
+      .save-pill { left: 12px; bottom: 12px; }
+      .step-count { letter-spacing: 0.12em; }
+      .repeat-add { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ob-step.is-active, .done-mark { animation: none; }
+      .choice, .btn-white { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ob-progress" role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span class="ob-progress-fill" id="progress-fill"></span>
+  </div>
+
+  <header class="ob-header">
+    <!-- BRAND: swap the wordmark for your logo, e.g.
+         <a href="/"><img src="/logo.svg" alt="Your Agency" /></a> -->
+    <a href="https://localgrowthwebsites.ie" class="wordmark" aria-label="Local Growth Websites">Local <em>Growth</em></a>
+  </header>
+
+  <main class="ob">
+    <div class="streak streak-left" aria-hidden="true"></div>
+    <div class="streak streak-mid" aria-hidden="true"></div>
+    <div class="streak streak-low" aria-hidden="true"></div>
+
+    <form id="ob-form" class="ob-shell" novalidate autocomplete="on">
+
+      <div class="resume" id="resume-bar">
+        <p id="resume-text">We found answers you saved earlier.</p>
+        <button type="button" class="primary" id="resume-yes">Pick up where I left off</button>
+        <button type="button" id="resume-no">Start fresh</button>
+      </div>
+
+      <!-- ============ WELCOME ============ -->
+      <section class="ob-step is-active ob-open" data-step="welcome" data-section="Welcome" data-nocount>
+        <span class="pill"><i></i>About 15 minutes</span>
+        <h1 class="ob-title">Let's get everything we need <span class="accent">to build this properly.</span></h1>
+        <p class="ob-sub">Do this when you've got a clear run at it rather than between jobs. What you write here is what we build from.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-white" data-next>Start</button>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 01: THE BASICS ============ -->
+
+      <section class="ob-step" data-step="business" data-section="01 &middot; The basics" data-validate="fields">
+        <span class="step-count"><span class="sec">01 &middot; The basics</span><span class="num"></span></span>
+        <h1 class="ob-title">First up, <span class="accent">the business itself.</span></h1>
+        <p class="ob-sub">Exactly as you want it to appear on the site, invoices and Google.</p>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-bizname">Business name</label>
+            <input type="text" id="ob-bizname" name="businessName" data-required placeholder="Harrow Lane Electrical Ltd" autocomplete="organization" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-trading">Trading name <span class="opt">if different</span></label>
+            <input type="text" id="ob-trading" name="tradingName" placeholder="Harrow Lane Electrical" />
+          </div>
+          <div class="field">
+            <label for="ob-abn">CRO or VAT number</label>
+            <input type="text" id="ob-abn" name="abn" placeholder="CRO 654321 or IE1234567T" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-since">How long have you been operating?</label>
+            <input type="text" id="ob-since" name="yearsTrading" placeholder="Since 2014, so eleven years" />
+          </div>
+        </div>
+
+        <p class="ob-err">We need the business name to get going.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="contact" data-section="01 &middot; The basics" data-validate="fields">
+        <span class="step-count"><span class="sec">01 &middot; The basics</span><span class="num"></span></span>
+        <h1 class="ob-title">Who are we <span class="accent">dealing with?</span></h1>
+        <p class="ob-sub">The person we'll actually talk to day to day.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-first">First name</label>
+            <input type="text" id="ob-first" name="contactFirst" data-required placeholder="Jane" autocomplete="given-name" />
+          </div>
+          <div class="field">
+            <label for="ob-last">Last name</label>
+            <input type="text" id="ob-last" name="contactLast" data-required placeholder="Smith" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-email">Email</label>
+            <input type="email" id="ob-email" name="contactEmail" data-required placeholder="jane@example.com" autocomplete="email" inputmode="email" />
+          </div>
+          <div class="field">
+            <label for="ob-phone">Phone</label>
+            <input type="tel" id="ob-phone" name="contactPhone" data-required placeholder="Best number to reach you" autocomplete="tel" inputmode="tel" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-role">Your role</label>
+            <input type="text" id="ob-role" name="contactRole" placeholder="Owner / Operations Manager" />
+          </div>
+          <div class="field">
+            <label for="ob-pubemail">Email to show on the site <span class="opt">if different</span></label>
+            <input type="text" id="ob-pubemail" name="publicEmail" placeholder="info@example.com" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-second">Anyone else we should copy in</label>
+            <input type="text" id="ob-second" name="secondContact" placeholder="Name and email" />
+          </div>
+        </div>
+
+        <p class="ob-err">Name, email and phone are all needed so we can reach you.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="location" data-section="01 &middot; The basics" data-validate="choice">
+        <span class="step-count"><span class="sec">01 &middot; The basics</span><span class="num"></span></span>
+        <h1 class="ob-title">Where are you <span class="accent">based?</span></h1>
+        <p class="ob-sub">Google cares about this more than almost anything else, so it's worth getting right.</p>
+
+        <div class="choice-grid cols-1" data-single data-name="premises">
+          <button type="button" class="choice compact" data-value="Customers visit our address">
+            <b>Customers come to us</b>
+            <span>A shopfront, clinic, studio or workshop people walk into. The address goes on the site.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="We travel to customers">
+            <b>We travel to them</b>
+            <span>Mobile or on site. We'll hide the address and lead with the service area instead.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="Both">
+            <b>Both</b>
+            <span>A base people can visit, and you go out to jobs as well.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="Fully online">
+            <b>Fully online</b>
+            <span>No public address at all. We'll skip the address questions.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+        </div>
+
+        <!-- CONDITIONAL FIELDS: this whole row disappears, and stops being
+             required, when premises = "Fully online". -->
+        <div class="field-row cols-1" data-hide-if="premises=Fully online">
+          <div class="field">
+            <label for="ob-address">Street address</label>
+            <input type="text" id="ob-address" name="addressLine" placeholder="Unit 3, Main Street" autocomplete="street-address" />
+          </div>
+        </div>
+        <div class="field-row cols-3" data-hide-if="premises=Fully online">
+          <div class="field">
+            <label for="ob-suburb">Town or area</label>
+            <input type="text" id="ob-suburb" name="suburb" data-required placeholder="e.g. Swords" />
+          </div>
+          <div class="field">
+            <label for="ob-state">County</label>
+            <input type="text" id="ob-state" name="state" data-required placeholder="e.g. Co. Dublin" />
+          </div>
+          <div class="field">
+            <label for="ob-postcode">Eircode</label>
+            <input type="text" id="ob-postcode" name="postcode" placeholder="K67 X2Y4" />
+          </div>
+        </div>
+
+        <p class="ob-err">Pick how you operate, and tell us the town and county you're in.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="coverage" data-section="01 &middot; The basics" data-validate="fields">
+        <span class="step-count"><span class="sec">01 &middot; The basics</span><span class="num"></span></span>
+        <h1 class="ob-title">Where do you work, <span class="accent">and when?</span></h1>
+        <p class="ob-sub">Be specific with towns and areas. These become real pages that rank, so a vague answer here costs you traffic.</p>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-area">Towns, areas and counties you cover</label>
+            <textarea id="ob-area" name="serviceArea" rows="4" data-required placeholder="All of north Dublin and Meath. Mostly Swords, Malahide, Balbriggan and Ashbourne, and we'll go anywhere in Leinster for the bigger jobs."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-priority">The three or four areas you most want to win work in</label>
+            <input type="text" id="ob-priority" name="priorityAreas" placeholder="The areas worth the most to you" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-hours">Trading hours, day by day</label>
+            <textarea id="ob-hours" name="tradingHours" rows="3" placeholder="Mon to Fri 7am to 4pm. Saturday by appointment. Closed Sunday. Emergency call-outs 24/7."></textarea>
+          </div>
+        </div>
+
+        <p class="ob-err">Tell us where you work so we can build the location pages.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 02: WHAT YOU DO ============ -->
+
+      <section class="ob-step" data-step="industry" data-section="02 &middot; What you do" data-validate="choice">
+        <span class="step-count"><span class="sec">02 &middot; What you do</span><span class="num"></span></span>
+        <h1 class="ob-title">What kind of business <span class="accent">is this?</span></h1>
+        <p class="ob-sub">Pick the closest fit. The next two questions change based on your answer, so you only get asked things that actually apply to you.</p>
+
+        <!-- Cards are rendered from onboarding-industries.js at boot. -->
+        <div class="choice-grid cols-1" data-single data-name="industry" id="industry-grid"></div>
+
+        <p class="ob-err">Pick one so we can ask you the right questions next.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <!-- Industry branch steps are injected here, two per industry.
+           Only the pair matching the chosen industry is ever shown. -->
+      <div id="industry-branches"></div>
+
+      <section class="ob-step" data-step="customer" data-section="02 &middot; What you do" data-validate="fields">
+        <span class="step-count"><span class="sec">02 &middot; What you do</span><span class="num"></span></span>
+        <h1 class="ob-title">Who are you <span class="accent">trying to reach?</span></h1>
+        <p class="ob-sub">Write it as a person, not a demographic. The copy on the whole site gets written to whoever you describe here.</p>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-ideal">Your ideal customer</label>
+            <textarea id="ob-ideal" name="idealCustomer" rows="4" data-required placeholder="Homeowners in their 40s and 50s renovating an older house. They care about the job being done properly more than the price, and they hate being ghosted by tradespeople."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-problem">The problem they come to you with</label>
+            <textarea id="ob-problem" name="customerProblem" rows="3" data-required placeholder="Their fuse board trips every time the shower and oven run together, and two other electricians have not called them back."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-avoid-cust">Work or customers you'd rather not attract</label>
+            <textarea id="ob-avoid-cust" name="avoidCustomer" rows="3" placeholder="Tyre kickers chasing the cheapest quote. Small patch up jobs under €200."></textarea>
+          </div>
+        </div>
+
+        <p class="ob-err">The ideal customer and their problem both shape the copy, so we need those two.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="edge" data-section="02 &middot; What you do" data-validate="fields">
+        <span class="step-count"><span class="sec">02 &middot; What you do</span><span class="num"></span></span>
+        <h1 class="ob-title">Why do people <span class="accent">pick you?</span></h1>
+        <p class="ob-sub">This is the single most valuable question on the form. Resist the urge to say "quality and service". Everyone says that. What do you actually do that the crowd down the road doesn't?</p>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-different">What genuinely sets you apart</label>
+            <textarea id="ob-different" name="differentiator" rows="4" data-required placeholder="We turn up in the window we said we would, every time. Every job is photographed and the report is emailed the same day. Twelve month workmanship warranty in writing."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-goal">What does this website need to do to be worth it?</label>
+            <textarea id="ob-goal" name="projectGoal" rows="3" data-required placeholder="Get us five or six good quote requests a week instead of one, and stop us looking smaller than we are next to the franchises."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-questions-asked">Questions customers ask you over and over</label>
+            <textarea id="ob-questions-asked" name="commonQuestions" rows="3" placeholder="How much does it cost? How long will it take? Do you do free quotes? Are you insured?"></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-objections">What makes people hesitate before saying yes</label>
+            <textarea id="ob-objections" name="objections" rows="3" placeholder="They think we are more expensive than the one man band. They worry a bigger company will not care about a small job."></textarea>
+          </div>
+        </div>
+
+        <p class="ob-err">The differentiator and the goal are the two that drive everything else.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="numbers" data-section="02 &middot; What you do" data-validate="fields">
+        <span class="step-count"><span class="sec">02 &middot; What you do</span><span class="num"></span></span>
+        <h1 class="ob-title">The numbers, <span class="accent">and where you're headed.</span></h1>
+        <p class="ob-sub">Nothing here is compulsory, and none of it goes on the site. It tells us what a lead is actually worth to you, which changes what we build and what we chase. Ballpark is fine, and skip anything you'd rather keep to yourself.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-jobvalue">What's an average job worth</label>
+            <input type="text" id="ob-jobvalue" name="typicalJobValue" placeholder="Around €1,200" />
+          </div>
+          <div class="field">
+            <label for="ob-bigjob">And a good one</label>
+            <input type="text" id="ob-bigjob" name="bestJobValue" placeholder="€15k on a full rewire" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-rev">Roughly where's revenue now</label>
+            <input type="text" id="ob-rev" name="monthlyRevenue" placeholder="About €45k a month" />
+          </div>
+          <div class="field">
+            <label for="ob-revgoal">Where do you want it</label>
+            <input type="text" id="ob-revgoal" name="revenueGoal" placeholder="€80k a month within a year" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-capacity">How much more work could you actually take on right now?</label>
+            <textarea id="ob-capacity" name="capacityNotes" rows="3" placeholder="Two more jobs a week and we'd be full. Past that I'd need another van and a second apprentice, which I'd happily do if the work was there."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-growth">Anything you're planning that we should build around</label>
+            <textarea id="ob-growth" name="growthPlans" rows="3" placeholder="Opening a second location next year. Want to move away from domestic and do more commercial."></textarea>
+          </div>
+        </div>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="competitors" data-section="02 &middot; What you do" data-validate="fields">
+        <span class="step-count"><span class="sec">02 &middot; What you do</span><span class="num"></span></span>
+        <h1 class="ob-title">Who are you <span class="accent">up against?</span></h1>
+        <p class="ob-sub">Two or three names is plenty. We look at what they're doing so we can put you above them, not copy them.</p>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-comp1">Competitors <span class="opt">names or websites</span></label>
+            <textarea id="ob-comp1" name="competitors" rows="3" placeholder="Names and websites, one per line."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-comp-notes">What do they do well, and where do they fall over?</label>
+            <textarea id="ob-comp-notes" name="competitorNotes" rows="3" placeholder="They rank first for everything but their site is ancient and there is no way to book. Their reviews are worse than ours."></textarea>
+          </div>
+        </div>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 03: THE WEBSITE ============ -->
+
+      <section class="ob-step" data-step="current" data-section="03 &middot; The website" data-validate="fields">
+        <span class="step-count"><span class="sec">03 &middot; The website</span><span class="num"></span></span>
+        <h1 class="ob-title">What's there <span class="accent">right now?</span></h1>
+        <p class="ob-sub">Be blunt about what's wrong with it. We can't fix what nobody mentions. If there's no site yet, straight past this one.</p>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-cursite">Current website</label>
+            <input type="text" id="ob-cursite" name="currentSite" placeholder="https://" inputmode="url" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-site-bad">What annoys you about it</label>
+            <textarea id="ob-site-bad" name="siteProblems" rows="4" placeholder="Looks dated, unreadable on a phone, nobody ever fills in the form, and I cannot edit anything myself without paying the guy who built it."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-site-good">Anything on it worth keeping</label>
+            <textarea id="ob-site-good" name="siteKeeps" rows="2" placeholder="The photo gallery, and the wording on the about page."></textarea>
+          </div>
+        </div>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="domain" data-section="03 &middot; The website" data-validate="choice">
+        <span class="step-count"><span class="sec">03 &middot; The website</span><span class="num"></span></span>
+        <h1 class="ob-title">Domain, hosting <span class="accent">and logins.</span></h1>
+        <p class="ob-sub">This is the part that holds up launches, so it's worth chasing down now rather than on go live day. If you're not sure, say so. We'll dig it up.</p>
+
+        <div class="choice-grid cols-1" data-single data-name="domainStatus">
+          <button type="button" class="choice compact" data-value="I own it and I have the login">
+            <b>I own the domain and I can log in</b>
+            <span>Cleanest path. We'll send you the exact records to change.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="I own it but someone else has the login">
+            <b>I own it, but someone else holds the login</b>
+            <span>Old developer, nephew, previous agency. Tell us who below.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="No domain yet">
+            <b>I don't have a domain yet</b>
+            <span>We'll register one for you.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="Not sure">
+            <b>Honestly, no idea</b>
+            <span>Very common. We'll find out.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-domain">The domain you want to use</label>
+            <input type="text" id="ob-domain" name="domainName" placeholder="yourbusiness.ie" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-registrar">Who's it registered with <span class="opt">if you know</span></label>
+            <input type="text" id="ob-registrar" name="registrar" placeholder="The company you bought the domain from" />
+          </div>
+          <div class="field">
+            <label for="ob-host">Current hosting <span class="opt">if you know</span></label>
+            <input type="text" id="ob-host" name="hosting" placeholder="Website builder, or someone's server" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-emailhost">How does your business email work? <span class="opt">we must not break it</span></label>
+            <input type="text" id="ob-emailhost" name="emailProvider" placeholder="Google Workspace / Microsoft 365 / through the hosting / a free address" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-access-notes">Anything else about access</label>
+            <textarea id="ob-access-notes" name="accessNotes" rows="2" placeholder="The old developer built it in 2016 and we have not spoken since."></textarea>
+          </div>
+        </div>
+
+        <p class="ob-err">Pick the option that's closest to your situation.</p>
+        <p class="ob-hint">Never send passwords through this form. We'll set up a secure way to share logins once we're underway.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="features" data-section="03 &middot; The website" data-validate="choice">
+        <span class="step-count"><span class="sec">03 &middot; The website</span><span class="num"></span></span>
+        <h1 class="ob-title">What does it need <span class="accent">to do?</span></h1>
+        <p class="ob-sub">The structure and the design are our job, so we won't ask you to plan those. This is the functional side. Pick everything that matters to you.</p>
+
+        <div class="choice-grid" data-multi data-name="features">
+          <button type="button" class="choice compact" data-value="Contact form"><b>Contact form</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Multi step quote form"><b>Multi step quote form</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Online booking / calendar"><b>Online booking</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Take payments online"><b>Take payments</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Live Google reviews feed"><b>Live reviews feed</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Instagram feed"><b>Instagram feed</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Map / directions"><b>Map and directions</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Newsletter signup"><b>Newsletter signup</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Live chat"><b>Live chat</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Client or member login"><b>Client login area</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Lead dashboard"><b>Lead dashboard</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Online shop"><b>Online shop</b><i class="tick">&#10003;</i></button>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-pages-want">Any specific pages you know you want</label>
+            <textarea id="ob-pages-want" name="pagesWanted" rows="2" placeholder="We'll work out the structure, but tell us if there's something particular. A finance page, a careers page, something for the commercial side."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-integrations">Software the site needs to talk to</label>
+            <textarea id="ob-integrations" name="integrations" rows="2" placeholder="Your job management system, accounting software, CRM, mailing list, booking system."></textarea>
+          </div>
+        </div>
+
+        <p class="ob-err">Pick at least one thing it needs to do.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 04: ASSETS ============ -->
+
+      <section class="ob-step" data-step="assets" data-section="04 &middot; Assets" data-validate="fields">
+        <span class="step-count"><span class="sec">04 &middot; Assets</span><span class="num"></span></span>
+        <h1 class="ob-title">Everything you've got, <span class="accent">in one place.</span></h1>
+        <p class="ob-sub">Logos, photos, video, brochures, old files, a branding folder, anything at all. Don't attach files here. Put them wherever you like and paste the link.</p>
+
+        <p class="note">Any cloud drive, transfer service or shared album. It genuinely doesn't matter which. <b>The one thing that does matter:</b> set the sharing to "anyone with the link" before you paste it, then check it opens in a private window. Half the links we get are locked to the owner's account, and it costs everyone a day.</p>
+
+        <div class="repeat is-solo" data-repeat="assetLinks">
+          <div class="repeat-row">
+            <input type="text" data-repeat-url placeholder="https://" inputmode="url" />
+            <input type="text" data-repeat-label placeholder="What is it?" />
+            <button type="button" class="repeat-del" aria-label="Remove this link">&times;</button>
+          </div>
+        </div>
+        <button type="button" class="repeat-add" data-repeat-add="assetLinks">+ Add another link</button>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-asset-notes">Anything we should know about them</label>
+            <textarea id="ob-asset-notes" name="assetNotes" rows="4" placeholder="Which folder is the good stuff. Anything not to use, like photos with the old logo on the van. Whether the logo is only a low res file. If you have almost no photos, say so, we'll plan a shoot."></textarea>
+          </div>
+        </div>
+
+        <p class="ob-hint">Nothing to send yet? Leave it empty and say so above. We'll sort it out together.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 05: ONLINE PRESENCE ============ -->
+
+      <section class="ob-step" data-step="gbp" data-section="05 &middot; Online presence" data-validate="choice">
+        <span class="step-count"><span class="sec">05 &middot; Online presence</span><span class="num"></span></span>
+        <h1 class="ob-title">Your Google <span class="accent">Business Profile.</span></h1>
+        <p class="ob-sub">For a local business this is often worth more than the website itself. We'll look up the listing ourselves, we just need to know where it stands.</p>
+
+        <div class="choice-grid cols-1" data-single data-name="gbpStatus">
+          <button type="button" class="choice compact" data-value="Set up and active">
+            <b>Set up, and we keep it active</b>
+            <span>Claimed, verified, and you post or collect reviews.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="Exists but neglected">
+            <b>It's out there, but we've ignored it</b>
+            <span>Created once and never touched again. Very common, very fixable.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="Exists but locked out">
+            <b>It exists and I'm locked out of it</b>
+            <span>Someone else claimed it. Fixable, just takes a bit of time.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact" data-value="Not set up">
+            <b>Never set one up</b>
+            <span>We'll create and verify it for you.</span>
+            <i class="tick">&#10003;</i>
+          </button>
+          <button type="button" class="choice compact choice-full" data-value="Not sure">
+            <b>Not sure</b>
+            <i class="tick">&#10003;</i>
+          </button>
+        </div>
+
+        <p class="ob-err">Pick the closest option. We'll verify it ourselves either way.</p>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="social" data-section="05 &middot; Online presence" data-validate="fields">
+        <span class="step-count"><span class="sec">05 &middot; Online presence</span><span class="num"></span></span>
+        <h1 class="ob-title">Where else <span class="accent">do you show up?</span></h1>
+        <p class="ob-sub">Only the ones you actually use. If you can't find a link quickly, skip it. We can track these down.</p>
+
+        <div class="repeat is-solo" data-repeat="socialLinks">
+          <div class="repeat-row">
+            <input type="text" data-repeat-url placeholder="facebook.com/yourbusiness" inputmode="url" />
+            <input type="text" data-repeat-label placeholder="Which one?" />
+            <button type="button" class="repeat-del" aria-label="Remove this link">&times;</button>
+          </div>
+        </div>
+        <button type="button" class="repeat-add" data-repeat-add="socialLinks">+ Add another</button>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-dir">Directories or industry bodies you're listed with</label>
+            <input type="text" id="ob-dir" name="directories" placeholder="Golden Pages, trade associations, local chamber of commerce" />
+          </div>
+        </div>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="marketing" data-section="05 &middot; Online presence" data-validate="fields">
+        <span class="step-count"><span class="sec">05 &middot; Online presence</span><span class="num"></span></span>
+        <h1 class="ob-title">Tracking <span class="accent">and advertising.</span></h1>
+        <p class="ob-sub">If accounts already exist we'll carry them over rather than starting from zero and losing your history. Tick what you know about and leave the rest.</p>
+
+        <div class="choice-grid" data-multi data-name="tracking">
+          <button type="button" class="choice compact" data-value="Google Analytics"><b>Google Analytics</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Google Search Console"><b>Search Console</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Google Ads"><b>Google Ads</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Meta Ads"><b>Facebook / Meta Ads</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="A CRM"><b>A CRM</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Email marketing tool"><b>Email marketing</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="Not sure what we have"><b>Not sure what we have</b><i class="tick">&#10003;</i></button>
+          <button type="button" class="choice compact" data-value="None of it"><b>None of it</b><i class="tick">&#10003;</i></button>
+        </div>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-marketing-now">What marketing are you doing right now?</label>
+            <textarea id="ob-marketing-now" name="marketingNow" rows="3" placeholder="A bit of boosting on Facebook, a monthly ad spend through someone, signage on the vans."></textarea>
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-lead-source">Where do most of your enquiries come from today?</label>
+            <input type="text" id="ob-lead-source" name="leadSource" placeholder="Word of mouth, mostly. Some from Google." />
+          </div>
+        </div>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="button" class="btn-white" data-next>Continue</button>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 06: FINISHING UP ============ -->
+
+      <section class="ob-step" data-step="final" data-section="06 &middot; Finishing up" data-validate="fields">
+        <span class="step-count"><span class="sec">06 &middot; Finishing up</span><span class="num"></span></span>
+        <h1 class="ob-title">Last one. <span class="accent">Anything we missed?</span></h1>
+        <p class="ob-sub">This box has saved more projects than any other question on the form. If something's been nagging at you, put it here.</p>
+
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-anything">Anything else we should know</label>
+            <textarea id="ob-anything" name="anythingElse" rows="5" placeholder="Anything at all. What went wrong with the last website, people we need to keep happy, plans for the business we should design around."></textarea>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ob-deadline">Any hard deadline</label>
+            <input type="text" id="ob-deadline" name="deadline" placeholder="Live before the busy season in March" />
+          </div>
+          <div class="field">
+            <label for="ob-approver">Who has final sign off</label>
+            <input type="text" id="ob-approver" name="approver" placeholder="Just me, or me and my business partner" />
+          </div>
+        </div>
+        <div class="field-row cols-1">
+          <div class="field">
+            <label for="ob-questions">Questions for us</label>
+            <textarea id="ob-questions" name="clientQuestions" rows="3" placeholder="Anything you want answered before we start."></textarea>
+          </div>
+        </div>
+
+        <div class="ob-nav">
+          <button type="button" class="btn-back" data-back>&#8592; Back</button>
+          <button type="submit" class="btn-white" id="ob-submit">Send it through</button>
+        </div>
+        <p class="ob-hint">Once you hit send, your saved copy on this device is cleared and everything lands with us.</p>
+      </section>
+
+      <!-- ============ DONE ============ -->
+
+      <section class="ob-step" data-step="done" id="ob-done" data-nocount>
+        <div class="done-mark">&#10003;</div>
+        <span class="step-count"><span class="sec">Onboarding complete</span></span>
+        <h1 class="ob-title">That's everything<span id="done-name"></span>. <span class="accent">Nicely done.</span></h1>
+        <p class="ob-sub">It's landed with us. Genuinely, the detail you just gave us is what separates a good build from an average one.</p>
+
+        <ul class="next-list">
+          <li>
+            <em>01</em>
+            <div>
+              <b>We read it properly</b>
+              <span>Within one business day. Expect a few clarifying questions off the back of it. That's a good sign, not a bad one. It means we're reading it closely rather than filling in the gaps ourselves.</span>
+            </div>
+          </li>
+          <li>
+            <em>02</em>
+            <div>
+              <b>We check your links open</b>
+              <span>Shared folders get tested from outside your account. If one's locked, we'll tell you exactly which.</span>
+            </div>
+          </li>
+          <li>
+            <em>03</em>
+            <div>
+              <b>Build starts</b>
+              <span>You'll get a link to the work in progress as soon as there's something worth looking at.</span>
+            </div>
+          </li>
+        </ul>
+
+        <!-- BRAND: your own contact details. -->
+        <div class="done-lines">
+          <!-- PASTE_YOUR_PHONE_HERE: add a phone line if you want one, e.g.
+          <a href="tel:+3531234567"><small>Phone</small><b>01 234 5678</b></a> -->
+          <a href="mailto:colm@localgrowthwebsites.ie"><small>Email</small><b>colm@localgrowthwebsites.ie</b></a>
+          <a href="https://localgrowthwebsites.ie"><small>Website</small><b>localgrowthwebsites.ie</b></a>
+        </div>
+      </section>
+
+    </form>
+  </main>
+
+  <div class="save-pill" id="save-pill" aria-live="polite"><i></i><span id="save-pill-text">Saved</span></div>
+
+  <!-- Industry data. Edit this file to add a trade; nothing here needs touching. -->
+  <script>
+/**
+ * Industry branches for the onboarding wizard.
+ *
+ * Picking an industry on the "what kind of business is this" step decides
+ * which two extra steps appear: a "what applies to you" choice grid, then a
+ * set of written questions that only make sense for that trade. Everything
+ * else in the wizard is shared, so this file is the only place industry
+ * knowledge lives. Adding a tenth industry means adding an object here and
+ * touching nothing else.
+ *
+ * key         -> value stored in localStorage and matched by data-when
+ * label       -> what the client sees on the card, and what lands in the sheet
+ * blurb       -> one line under the label on the choice card
+ * tagsTitle   -> heading for the multi-select step
+ * tagsSub     -> sub-line for the multi-select step
+ * tags        -> the multi-select grid. null skips that step entirely.
+ * fieldsTitle -> heading for the written step
+ * fieldsSub   -> sub-line for the written step
+ * fields      -> the written step. rows > 1 renders a textarea.
+ *                The first field is required; the rest are optional, so
+ *                nobody is made to type "N/A" into a box that doesn't apply.
+ *
+ * Every example below is invented. Swap the placeholders for the language
+ * your own clients actually use.
+ */
+
+const ONBOARDING_INDUSTRIES = [
+  {
+    key: 'trades',
+    label: 'Trades & Home Services',
+    blurb: 'Electrical, plumbing, building, roofing, landscaping, cleaning.',
+    tagsTitle: 'What kind of work do you take on?',
+    tagsSub: 'Pick everything that applies. This decides which service pages we build and how we write them.',
+    tags: [
+      'Residential',
+      'Commercial',
+      'Industrial',
+      'Apartments & management companies',
+      'New builds & construction',
+      'Renovations & extensions',
+      'Emergency & after hours',
+      'Ongoing maintenance contracts',
+      'SEAI grant work',
+    ],
+    fieldsTitle: 'The detail behind the trade',
+    fieldsSub: 'The more specific you are here, the less we have to guess. Write like you are explaining it to a new apprentice.',
+    fields: [
+      { name: 'trades_services', label: 'Every service you want a page for', ph: 'Fuse board upgrades, full rewires, EV chargers, LED lighting, outdoor sockets, Safe Electric certs...', rows: 4 },
+      { name: 'trades_licences', label: 'Registrations and what they cover', ph: 'Safe Electric registered contractor, RGII gas installer, SEAI registered contractor, CIRI member.', rows: 2 },
+      { name: 'trades_jobs', label: 'Typical job size and value', ph: 'Most jobs sit between €400 and €3,000. Bigger fit-outs run €15k plus.', rows: 2 },
+      { name: 'trades_quotes', label: 'How quoting works, and how fast you respond', ph: 'Free on site quotes, usually same day. Emergency calls answered within the hour.', rows: 3 },
+      { name: 'trades_coverage', label: 'Anywhere you will not travel, or work you turn down', ph: 'Nothing more than an hour outside Dublin. We do not do solar installs.', rows: 2 },
+      { name: 'trades_trust', label: 'Insurance, accreditations, warranties worth showing off', ph: '€6.5m public liability, Safe Electric registered, 12 month workmanship warranty in writing.', rows: 3 },
+    ],
+  },
+  {
+    key: 'health',
+    label: 'Health & Medical',
+    blurb: 'Clinics, allied health, practitioners, therapy, disability and aged care.',
+    tagsTitle: 'How do patients pay and get seen?',
+    tagsSub: 'Pick everything that applies. These are the first questions every new patient asks.',
+    tags: [
+      'Private fees',
+      'Medical card / GMS patients',
+      'Health insurance rebates (VHI, Laya, Irish Life Health)',
+      'PRSI treatment benefit',
+      'HSE or public scheme work',
+      'Payment plans / finance',
+      'Med 2 tax relief',
+      'Online / video appointments',
+    ],
+    fieldsTitle: 'The detail behind the practice',
+    fieldsSub: 'Names, qualifications and process. This is the part patients read before they book.',
+    fields: [
+      { name: 'health_services', label: 'Treatments and services you want pages for', ph: 'Implants, Invisalign, teeth whitening, root canal, emergency appointments...', rows: 4 },
+      { name: 'health_practitioners', label: 'Practitioners: names, titles, qualifications, special interests', ph: 'Dr Aoife Brennan, Principal Dentist, BDentSc (TCD), 12 years, special interest in implants.', rows: 4 },
+      { name: 'health_booking', label: 'Booking system you use, and whether we can embed it', ph: 'Name the platform. Happy for it to be embedded, login details to follow.', rows: 2 },
+      { name: 'health_newpatient', label: 'What happens on a first appointment', ph: 'Bring a referral if you have one, wear loose clothing, first session runs 60 minutes.', rows: 3 },
+      { name: 'health_compliance', label: 'Advertising or professional rules we need to respect', ph: 'Dental Council / Medical Council advertising rules. No misleading claims about results.', rows: 3 },
+      { name: 'health_referrals', label: 'Where patients currently come from', ph: 'GP referrals, word of mouth, a bit of Google.', rows: 2 },
+    ],
+  },
+  {
+    key: 'professional',
+    label: 'Professional Services',
+    blurb: 'Consulting, finance, legal, accounting, brokers, agencies.',
+    tagsTitle: 'How do you work with clients?',
+    tagsSub: 'Pick everything that applies.',
+    tags: [
+      'B2B',
+      'B2C',
+      'Ongoing retainers',
+      'One off projects',
+      'Advisory & consulting',
+      'Regulated or licensed advice',
+      'Government & tender work',
+      'Remote, nationwide',
+    ],
+    fieldsTitle: 'The detail behind the practice',
+    fieldsSub: 'Credibility is the whole game here, so do not be modest.',
+    fields: [
+      { name: 'pro_services', label: 'Services and packages you want pages for', ph: 'Mortgages, switching, pensions, business insurance, tax returns...', rows: 4 },
+      { name: 'pro_credentials', label: 'Qualifications, licences, memberships, accreditations', ph: 'Regulated by the Central Bank of Ireland, QFA, Chartered Accountants Ireland member.', rows: 3 },
+      { name: 'pro_client', label: 'Typical client and typical engagement value', ph: 'First time buyers and self employed clients. Average mortgage €350k.', rows: 2 },
+      { name: 'pro_proof', label: 'Results, case studies or numbers we are allowed to publish', ph: 'Arranged €40m in mortgages last year. Can name three clients with permission.', rows: 3 },
+      { name: 'pro_compliance', label: 'Disclaimers or legally required wording', ph: 'Central Bank regulatory statement in the footer, terms of business and privacy policy linked.', rows: 3 },
+      { name: 'pro_enquiries', label: 'How enquiries reach you today, and what you want instead', ph: 'Phone calls and referrals. Would rather people book a call straight into my calendar.', rows: 3 },
+    ],
+  },
+  {
+    key: 'hospitality',
+    label: 'Hospitality & Food',
+    blurb: 'Cafes, restaurants, bars, catering, food trucks, venues.',
+    tagsTitle: 'What does the venue do?',
+    tagsSub: 'Pick everything that applies.',
+    tags: [
+      'Dine in',
+      'Takeaway',
+      'Delivery platforms',
+      'Catering',
+      'Functions & events',
+      'Licensed bar',
+      'Coffee & breakfast',
+      'Bookings required',
+    ],
+    fieldsTitle: 'The detail behind the venue',
+    fieldsSub: 'Menus, hours and booking. The three things every visitor is actually looking for.',
+    fields: [
+      { name: 'hosp_menu', label: 'Menus: paste them, or link where they live', ph: 'Link to a PDF, a shared folder, or paste the items and prices straight in.', rows: 5 },
+      { name: 'hosp_hours', label: 'Trading hours, day by day, including bank holidays', ph: 'Mon to Fri 7am to 3pm, Sat 8am to 2pm, closed Sunday and bank holidays.', rows: 3 },
+      { name: 'hosp_booking', label: 'Booking system, and delivery platform links', ph: 'Name the table booking platform. Delivery app links to follow.', rows: 3 },
+      { name: 'hosp_functions', label: 'Functions, catering and event packages', ph: 'Room seats 40, canapé packages from €30 a head, minimum spend on Fridays.', rows: 3 },
+      { name: 'hosp_venue', label: 'Capacity, parking, accessibility, anything about the space', ph: '60 seats inside, 30 in the beer garden, wheelchair access from the rear, pay and display outside.', rows: 3 },
+      { name: 'hosp_dietary', label: 'Dietary options worth calling out', ph: 'Gluten free bread available, vegan menu, all 14 allergens listed on the menu.', rows: 2 },
+    ],
+  },
+  {
+    key: 'retail',
+    label: 'Retail & E-commerce',
+    blurb: 'Shops, online stores, wholesale, made to order.',
+    tagsTitle: 'How do people buy from you?',
+    tagsSub: 'Pick everything that applies.',
+    tags: [
+      'Physical store',
+      'Online store',
+      'Wholesale',
+      'Made to order',
+      'Subscriptions',
+      'Click & collect',
+      'Delivery nationwide',
+      'UK & EU delivery',
+    ],
+    fieldsTitle: 'The detail behind the store',
+    fieldsSub: 'Product range and platform. This decides whether we build a shop or a shopfront.',
+    fields: [
+      { name: 'retail_products', label: 'Products and ranges you sell', ph: 'Womenswear, accessories, a small homewares range...', rows: 4 },
+      { name: 'retail_skus', label: 'Roughly how many products, and how often the range changes', ph: 'About 200 SKUs, new drop every season.', rows: 2 },
+      { name: 'retail_platform', label: 'Current platform, or what you want to move to', ph: 'A till system in store, nothing online yet. Open to suggestions.', rows: 2 },
+      { name: 'retail_fulfil', label: 'Payments, shipping and returns as they work today', ph: '€6.95 An Post delivery, free over €75, 30 day returns, Klarna in store.', rows: 3 },
+      { name: 'retail_catalogue', label: 'Product catalogue, stock feed or price list', ph: 'Link to a spreadsheet, a CSV export, or your supplier feed.', rows: 2 },
+      { name: 'retail_store', label: 'Store details: address, hours, parking', ph: 'Unit 4, Main Street, Naas. Mon to Sat 9 to 6. Parking out back.', rows: 3 },
+    ],
+  },
+  {
+    key: 'fitness',
+    label: 'Fitness & Gyms',
+    blurb: 'Gyms, studios, PT, martial arts, sports clubs.',
+    tagsTitle: 'What do you offer?',
+    tagsSub: 'Pick everything that applies.',
+    tags: [
+      '24/7 access',
+      'Group classes',
+      'Personal training',
+      'Small group training',
+      'Memberships',
+      'Casual & drop in',
+      'Free trial offer',
+      'Kids & juniors',
+    ],
+    fieldsTitle: 'The detail behind the gym',
+    fieldsSub: 'Timetable, pricing and the offer. Get these right and the site sells itself.',
+    fields: [
+      { name: 'fit_timetable', label: 'Class timetable: paste it, or link where it lives', ph: 'Mon 5:30am HIIT, 6:30am Strength, 5:30pm Boxing... or link a PDF.', rows: 5 },
+      { name: 'fit_pricing', label: 'Membership tiers and pricing', ph: 'Drop in €15, 10 class pass €120, unlimited €65 a month, no contract.', rows: 3 },
+      { name: 'fit_offer', label: 'Trial or intro offer you want front and centre', ph: 'Free 7 day trial, or 3 sessions for €29.', rows: 2 },
+      { name: 'fit_trainers', label: 'Trainers and coaches: names, specialties, credentials', ph: 'Ciarán Doyle, head coach, 8 years, former national level competitor.', rows: 4 },
+      { name: 'fit_software', label: 'Member or booking software you use', ph: 'Name the platform. Happy for the timetable to pull from it if possible.', rows: 2 },
+      { name: 'fit_facility', label: 'Facilities, equipment and anything that sets the room apart', ph: 'Full size ring, 12 bags, turf strip, showers, 24/7 fob access.', rows: 3 },
+    ],
+  },
+  {
+    key: 'beauty',
+    label: 'Beauty, Hair & Salon',
+    blurb: 'Salons, barbers, skin clinics, nails, brows, mobile beauty.',
+    tagsTitle: 'How does the salon run?',
+    tagsSub: 'Pick everything that applies.',
+    tags: [
+      'Appointments only',
+      'Walk ins welcome',
+      'Mobile service',
+      'Home studio',
+      'Retail products',
+      'Packages & vouchers',
+      'Bridal & events',
+      'Payment plans',
+    ],
+    fieldsTitle: 'The detail behind the salon',
+    fieldsSub: 'Service menu and the people. Both matter more here than anywhere else.',
+    fields: [
+      { name: 'beauty_services', label: 'Full service list with pricing', ph: 'Cut and blow dry €55, balayage from €180, skin fade €25...', rows: 5 },
+      { name: 'beauty_team', label: 'Stylists and therapists: names, specialties, experience', ph: 'Niamh Kelly, senior colourist, 10 years, blondes and corrective colour.', rows: 4 },
+      { name: 'beauty_booking', label: 'Booking system you use, and whether we can embed it', ph: 'Name the platform. Yes, embed it. Deposit required for colour services.', rows: 2 },
+      { name: 'beauty_brands', label: 'Brands and products you stock or use', ph: 'The haircare and skincare ranges you carry.', rows: 2 },
+      { name: 'beauty_policy', label: 'Cancellation, deposit and late policy', ph: '24 hours notice or 50% of the service fee applies.', rows: 2 },
+      { name: 'beauty_hours', label: 'Opening hours, and late nights if you do them', ph: 'Tue to Fri 9 to 5, Thu until 8, Sat 8 to 3, closed Sun and Mon.', rows: 3 },
+    ],
+  },
+  {
+    key: 'automotive',
+    label: 'Automotive',
+    blurb: 'Mechanics, tyres, auto electrical, panel and paint, detailing.',
+    tagsTitle: 'What work do you do?',
+    tagsSub: 'Pick everything that applies.',
+    tags: [
+      'Servicing',
+      'Mechanical repairs',
+      'Tyres & wheels',
+      'Auto electrical',
+      'Panel & paint',
+      'Fleet & commercial',
+      'NCT prep & pre-NCT checks',
+      'Mobile service',
+    ],
+    fieldsTitle: 'The detail behind the workshop',
+    fieldsSub: 'What you work on and how a booking actually goes.',
+    fields: [
+      { name: 'auto_services', label: 'Every service you want a page for', ph: 'Full services, NCT prep, brakes and clutches, air con regas, wheel alignments, diagnostics...', rows: 4 },
+      { name: 'auto_vehicles', label: 'Brands and vehicle types you work on, and any you do not', ph: 'All Japanese and European makes, jeeps and vans. No trucks, no EVs yet.', rows: 3 },
+      { name: 'auto_booking', label: 'How a booking works and typical turnaround', ph: 'Book online or call. Standard service is same day if in before 8am.', rows: 3 },
+      { name: 'auto_extras', label: 'Courtesy cars, pickup and drop off, waiting area', ph: 'Two courtesy cars, free local pickup, coffee and wifi in the waiting room.', rows: 2 },
+      { name: 'auto_trust', label: 'Warranties, accreditations, affiliations', ph: 'SIMI member, 12 month parts and labour warranty, main dealer trained technicians.', rows: 3 },
+      { name: 'auto_hours', label: 'Workshop hours and capacity', ph: 'Mon to Fri 7:30 to 5, Sat mornings by appointment. Four hoists, six bays.', rows: 2 },
+    ],
+  },
+  {
+    key: 'other',
+    label: 'Something else',
+    blurb: 'Does not fit neatly above. Tell us in your own words.',
+    tagsTitle: null,
+    tagsSub: null,
+    tags: null,
+    fieldsTitle: 'Tell us about the business',
+    fieldsSub: 'Because your industry is not on the list, this section does the heavy lifting. Take your time here.',
+    fields: [
+      { name: 'other_what', label: 'What does the business actually do', ph: 'Explain it the way you would to someone at a family wedding.', rows: 4 },
+      { name: 'other_services', label: 'The services or products that matter most', ph: 'The three or four things you want people to find you for.', rows: 4 },
+      { name: 'other_buying', label: 'How customers currently find you and buy from you', ph: 'Walk through the whole path, from first hearing about you to paying.', rows: 4 },
+      { name: 'other_industry', label: 'Anything unusual about your industry we should know', ph: 'Seasonality, long sales cycles, gatekeepers, jargon we will get wrong.', rows: 3 },
+      { name: 'other_compliance', label: 'Regulations, licences or compliance that affect the site', ph: 'Anything we legally have to say, or are not allowed to say.', rows: 3 },
+      { name: 'other_competitors', label: 'Who you consider your competition', ph: 'Names and websites if you have them.', rows: 3 },
+    ],
+  },
+];
+
+/* Plain HTML build: the wizard reads this off window.
+   Astro, Next, Vite or any bundler: delete the line below and export instead,
+   e.g. `export const onboardingIndustries = ONBOARDING_INDUSTRIES;` */
+if (typeof window !== 'undefined') { window.ONBOARDING_INDUSTRIES = ONBOARDING_INDUSTRIES; }
+
+</script>
+
+  <script>
+  /* ================================================================
+     INDUSTRY BRANCH RENDERER
+
+     Builds the industry choice cards and, for each industry, the two
+     extra steps: the multi-select tag grid (skipped when tags is null)
+     and the written questions. Every branch step carries
+     data-when="<key>", which is how the engine below hides the eight
+     branches the client did not pick.
+
+     In a framework (Astro, Next, Vue, Svelte) you would loop over the
+     same array in the template instead and delete this whole block.
+     ================================================================ */
+  (function () {
+    var industries = window.ONBOARDING_INDUSTRIES || [];
+    var grid = document.getElementById("industry-grid");
+    var host = document.getElementById("industry-branches");
+    if (!grid || !host) { return; }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    var nav =
+      '<div class="ob-nav">' +
+        '<button type="button" class="btn-back" data-back>&#8592; Back</button>' +
+        '<button type="button" class="btn-white" data-next>Continue</button>' +
+      '</div>';
+
+    var count = '<span class="step-count"><span class="sec">02 &middot; What you do</span><span class="num"></span></span>';
+
+    grid.innerHTML = industries.map(function (ind) {
+      return '<button type="button" class="choice compact" data-value="' + esc(ind.label) + '" data-key="' + esc(ind.key) + '">' +
+             '<b>' + esc(ind.label) + '</b><span>' + esc(ind.blurb) + '</span><i class="tick">&#10003;</i></button>';
+    }).join("");
+
+    host.innerHTML = industries.map(function (ind) {
+      var out = "";
+
+      if (ind.tags && ind.tags.length) {
+        out +=
+          '<section class="ob-step" data-step="tags-' + esc(ind.key) + '" data-section="02 &middot; What you do" ' +
+                  'data-when="' + esc(ind.key) + '" data-validate="choice">' +
+            count +
+            '<h1 class="ob-title">' + esc(ind.tagsTitle) + '</h1>' +
+            '<p class="ob-sub">' + esc(ind.tagsSub) + '</p>' +
+            '<div class="choice-grid" data-multi data-name="tags_' + esc(ind.key) + '">' +
+              ind.tags.map(function (tag) {
+                return '<button type="button" class="choice compact" data-value="' + esc(tag) + '">' +
+                       '<b>' + esc(tag) + '</b><i class="tick">&#10003;</i></button>';
+              }).join("") +
+            '</div>' +
+            '<p class="ob-err">Pick at least one.</p>' +
+            nav +
+          '</section>';
+      }
+
+      out +=
+        '<section class="ob-step" data-step="detail-' + esc(ind.key) + '" data-section="02 &middot; What you do" ' +
+                'data-when="' + esc(ind.key) + '" data-validate="fields">' +
+          count +
+          '<h1 class="ob-title">' + esc(ind.fieldsTitle) + '</h1>' +
+          '<p class="ob-sub">' + esc(ind.fieldsSub) + '</p>' +
+          ind.fields.map(function (f, i) {
+            // Only the first written question in a branch is required.
+            var req = i === 0 ? " data-required" : "";
+            var control = f.rows > 1
+              ? '<textarea id="ob-' + esc(f.name) + '" name="' + esc(f.name) + '" rows="' + (f.rows || 3) + '"' + req +
+                ' placeholder="' + esc(f.ph) + '"></textarea>'
+              : '<input type="text" id="ob-' + esc(f.name) + '" name="' + esc(f.name) + '"' + req +
+                ' placeholder="' + esc(f.ph) + '" />';
+            return '<div class="field-row cols-1">' +
+                     '<div class="field" data-qlabel="' + esc(f.label) + '">' +
+                       '<label for="ob-' + esc(f.name) + '">' + esc(f.label) + '</label>' +
+                       control +
+                     '</div>' +
+                   '</div>';
+          }).join("") +
+          '<p class="ob-err">The first one we do need. The rest you can fill in as much as you like.</p>' +
+          nav +
+        '</section>';
+
+      return out;
+    }).join("");
+  })();
+  </script>
+
+  <script>
+  /* ================================================================
+     WIZARD ENGINE
+     ================================================================ */
+  (function () {
+    var form = document.getElementById("ob-form");
+    if (!form) { return; }
+
+    /* SET UP: the /exec URL of your deployed Apps Script web app. */
+    var ENDPOINT = "https://script.google.com/macros/s/AKfycbyPvOAc_IwZ0GAK_bdQuVnMAXRLUSX33RRGZzdbRk93mdAilKoPUE2dZSxfi4N2kb9U/exec";
+
+    /* Bump the suffix whenever you change the question set, so a client
+       holding a stale draft is not restored into a form that moved. */
+    var STORE_KEY = "localgrowth_onboarding_v1";
+
+    var allSteps = Array.prototype.slice.call(form.querySelectorAll(".ob-step"));
+    var fill = document.getElementById("progress-fill");
+    var bar = document.querySelector(".ob-progress");
+    var pill = document.getElementById("save-pill");
+    var pillText = document.getElementById("save-pill-text");
+
+    var answers = {};   // choice grids, by data-name
+    var industryKey = "";
+    var current = 0;
+    var submitted = false;
+
+    // seed every grid so a name is never undefined
+    form.querySelectorAll("[data-name]").forEach(function (grid) {
+      answers[grid.getAttribute("data-name")] = grid.hasAttribute("data-multi") ? [] : "";
+    });
+
+    /* ---------- which steps are live right now ----------
+       A step carrying data-when only exists for the industry that was
+       picked, so the running count and the progress bar both reflect the
+       path this particular client is actually walking. */
+
+    function visible() {
+      return allSteps.filter(function (s) {
+        var when = s.getAttribute("data-when");
+        return !when || when === industryKey;
+      });
+    }
+
+    function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+    function render(back) {
+      var live = visible();
+      if (current > live.length - 1) { current = live.length - 1; }
+
+      allSteps.forEach(function (s) { s.classList.remove("is-active", "from-back"); });
+      var step = live[current];
+      if (!step) { return; }
+      step.classList.add("is-active");
+      if (back) { step.classList.add("from-back"); }
+
+      // the welcome and done panels are not questions, so they sit outside
+      // the numbering the client sees
+      var questions = live.filter(function (s) { return !s.hasAttribute("data-nocount"); });
+      live.forEach(function (s) {
+        var num = s.querySelector(".num");
+        if (!num) { return; }
+        var i = questions.indexOf(s);
+        num.textContent = i === -1 ? "" : (pad(i + 1) + " / " + pad(questions.length));
+      });
+
+      var pct = Math.round((live.indexOf(step) / (live.length - 1)) * 100);
+      fill.style.width = pct + "%";
+      if (bar) { bar.setAttribute("aria-valuenow", String(pct)); }
+
+      window.scrollTo({ top: 0, behavior: step.id === "ob-done" ? "auto" : "smooth" });
+    }
+
+    /* ---------- conditional fields ----------
+       A row tagged data-hide-if="grid=value" disappears when that answer is
+       chosen, and anything inside a hidden row stops being required. This is
+       why a fully-online business is never asked for a street address. */
+
+    function applyConditionals() {
+      form.querySelectorAll("[data-hide-if]").forEach(function (el) {
+        var parts = el.getAttribute("data-hide-if").split("=");
+        var v = answers[parts[0]];
+        var hit = Array.isArray(v) ? v.indexOf(parts[1]) !== -1 : v === parts[1];
+        el.classList.toggle("is-hidden", hit);
+        if (hit) {
+          el.querySelectorAll(".field").forEach(function (f) { f.classList.remove("has-error"); });
+        }
+      });
+    }
+
+    /* ---------- choice cards ---------- */
+
+    form.querySelectorAll("[data-name]").forEach(function (grid) {
+      var name = grid.getAttribute("data-name");
+      var multi = grid.hasAttribute("data-multi");
+
+      grid.querySelectorAll(".choice").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var value = btn.getAttribute("data-value");
+          if (multi) {
+            btn.classList.toggle("is-selected");
+            var i = answers[name].indexOf(value);
+            if (i === -1) { answers[name].push(value); } else { answers[name].splice(i, 1); }
+          } else {
+            grid.querySelectorAll(".choice").forEach(function (b) { b.classList.remove("is-selected"); });
+            btn.classList.add("is-selected");
+            answers[name] = value;
+            if (name === "industry") {
+              // switching industry swaps which branch steps exist, so the
+              // running count has to be redrawn straight away
+              industryKey = btn.getAttribute("data-key") || "";
+              render(false);
+            }
+          }
+          applyConditionals();
+          var live = visible();
+          if (live[current]) { live[current].classList.remove("show-error"); }
+          save();
+        });
+      });
+    });
+
+    /* ---------- repeatable link rows ---------- */
+
+    function rowsIn(name) {
+      var block = form.querySelector('[data-repeat="' + name + '"]');
+      return block ? Array.prototype.slice.call(block.querySelectorAll(".repeat-row")) : [];
+    }
+
+    function readRepeat(name) {
+      return rowsIn(name).map(function (row) {
+        return {
+          url: (row.querySelector("[data-repeat-url]").value || "").trim(),
+          label: (row.querySelector("[data-repeat-label]").value || "").trim()
+        };
+      }).filter(function (r) { return r.url || r.label; });
+    }
+
+    function syncSolo(block) {
+      if (!block) { return; }
+      block.classList.toggle("is-solo", block.querySelectorAll(".repeat-row").length < 2);
+    }
+
+    function addRow(name, data) {
+      var block = form.querySelector('[data-repeat="' + name + '"]');
+      if (!block) { return null; }
+      var first = block.querySelector(".repeat-row");
+      var row = first.cloneNode(true);
+      row.querySelector("[data-repeat-url]").value = (data && data.url) || "";
+      row.querySelector("[data-repeat-label]").value = (data && data.label) || "";
+      block.appendChild(row);
+      syncSolo(block);
+      return row;
+    }
+
+    form.querySelectorAll("[data-repeat-add]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var row = addRow(btn.getAttribute("data-repeat-add"));
+        if (row) { row.querySelector("[data-repeat-url]").focus(); }
+        save();
+      });
+    });
+
+    // delete is delegated, because rows are cloned in after load
+    form.addEventListener("click", function (e) {
+      var del = e.target.closest && e.target.closest(".repeat-del");
+      if (!del) { return; }
+      var row = del.closest(".repeat-row");
+      var block = row && row.parentNode;
+      if (!block || block.querySelectorAll(".repeat-row").length < 2) { return; }
+      row.remove();
+      syncSolo(block);
+      save();
+    });
+
+    /* ---------- validation ----------
+       Only fields carrying data-required are checked, and only when they're
+       visible. Everything else passes empty, so nobody types "N/A" into a
+       box that doesn't apply to them. */
+
+    function validate() {
+      var step = visible()[current];
+      if (!step) { return true; }
+      var mode = step.getAttribute("data-validate");
+      var ok = true;
+
+      if (mode === "choice") {
+        var grid = step.querySelector("[data-name]");
+        if (grid) {
+          var val = answers[grid.getAttribute("data-name")];
+          ok = Array.isArray(val) ? val.length > 0 : !!val;
+        }
+      }
+
+      step.querySelectorAll("[data-required]").forEach(function (inp) {
+        var row = inp.closest("[data-hide-if]");
+        if (row && row.classList.contains("is-hidden")) { return; }
+        var v = (inp.value || "").trim();
+        var good = v.length > 0;
+        if (inp.type === "email") { good = good && /.+@.+\..+/.test(v); }
+        inp.closest(".field").classList.toggle("has-error", !good);
+        if (!good) { ok = false; }
+      });
+
+      step.classList.toggle("show-error", !ok);
+      return ok;
+    }
+
+    /* ---------- navigation ---------- */
+
+    function go(dir) {
+      if (dir > 0 && !validate()) { return; }
+      var live = visible();
+      var next = current + dir;
+      if (next < 0 || next > live.length - 2) { return; } // never step onto done
+      current = next;
+      render(dir < 0);
+      save();
+      var f = live[current] && live[current].querySelector("input, textarea");
+      if (f && window.innerWidth > 620) { setTimeout(function () { f.focus(); }, 380); }
+    }
+
+    form.querySelectorAll("[data-next]").forEach(function (b) {
+      b.addEventListener("click", function () { go(1); });
+    });
+    form.querySelectorAll("[data-back]").forEach(function (b) {
+      b.addEventListener("click", function () { go(-1); });
+    });
+
+    // Enter advances from single line inputs only. Textareas keep their
+    // newlines, which matters on a form this full of long answers.
+    form.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") { return; }
+      if (e.target && e.target.tagName === "TEXTAREA") { return; }
+      e.preventDefault();
+      go(1);
+    });
+
+    form.addEventListener("input", function (e) {
+      var field = e.target.closest && e.target.closest(".field");
+      if (field) { field.classList.remove("has-error"); }
+      save();
+    });
+
+    /* ---------- autosave ----------
+       Debounced so a long paragraph doesn't hit localStorage on every
+       keypress. The pill only appears once something has actually been
+       stored, so it never promises a save that hasn't happened. */
+
+    var saveTimer = null;
+    var pillTimer = null;
+
+    function snapshot() {
+      var fields = {};
+      form.querySelectorAll("input[name], textarea[name]").forEach(function (el) {
+        if (el.value) { fields[el.name] = el.value; }
+      });
+      var repeats = {};
+      form.querySelectorAll("[data-repeat]").forEach(function (b) {
+        var n = b.getAttribute("data-repeat");
+        repeats[n] = readRepeat(n);
+      });
+      return {
+        v: 1,
+        at: Date.now(),
+        step: current,
+        industryKey: industryKey,
+        choices: answers,
+        fields: fields,
+        repeats: repeats
+      };
+    }
+
+    function save() {
+      if (submitted) { return; }
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(snapshot()));
+          flashPill("Saved");
+        } catch (err) { /* private browsing, or the quota is full. Not fatal. */ }
+      }, 450);
+    }
+
+    function flashPill(text) {
+      if (!pill) { return; }
+      pillText.textContent = text;
+      pill.classList.add("is-shown", "is-saving");
+      clearTimeout(pillTimer);
+      pillTimer = setTimeout(function () {
+        pill.classList.remove("is-saving");
+        pillTimer = setTimeout(function () { pill.classList.remove("is-shown"); }, 2200);
+      }, 700);
+    }
+
+    function restore(data) {
+      industryKey = data.industryKey || "";
+
+      Object.keys(data.choices || {}).forEach(function (name) {
+        if (!(name in answers)) { return; }
+        var value = data.choices[name];
+        answers[name] = value;
+        var grid = form.querySelector('[data-name="' + name + '"]');
+        if (!grid) { return; }
+        grid.querySelectorAll(".choice").forEach(function (btn) {
+          var v = btn.getAttribute("data-value");
+          var on = Array.isArray(value) ? value.indexOf(v) !== -1 : value === v;
+          btn.classList.toggle("is-selected", on);
+        });
+      });
+
+      Object.keys(data.fields || {}).forEach(function (name) {
+        var el = form.querySelector('[name="' + name + '"]');
+        if (el) { el.value = data.fields[name]; }
+      });
+
+      Object.keys(data.repeats || {}).forEach(function (name) {
+        var saved = data.repeats[name] || [];
+        var rows = rowsIn(name);
+        if (!rows.length) { return; }
+        saved.forEach(function (r, i) {
+          var row = rows[i] || addRow(name);
+          if (!row) { return; }
+          row.querySelector("[data-repeat-url]").value = r.url || "";
+          row.querySelector("[data-repeat-label]").value = r.label || "";
+        });
+      });
+
+      form.querySelectorAll("[data-repeat]").forEach(syncSolo);
+      applyConditionals();
+      current = Math.min(data.step || 0, visible().length - 2);
+      render(false);
+    }
+
+    /* ---------- resume ribbon ---------- */
+
+    var resumeBar = document.getElementById("resume-bar");
+
+    (function checkSaved() {
+      var raw = null;
+      try { raw = localStorage.getItem(STORE_KEY); } catch (err) { return; }
+      if (!raw) { return; }
+
+      var data;
+      try { data = JSON.parse(raw); } catch (err) { return; }
+      if (!data || !data.at) { return; }
+
+      var days = Math.floor((Date.now() - data.at) / 86400000);
+      var when = days === 0 ? "earlier today" : days === 1 ? "yesterday" : days + " days ago";
+      document.getElementById("resume-text").textContent =
+        "You started this " + when + " and we saved your answers on this device.";
+      resumeBar.classList.add("is-shown");
+
+      document.getElementById("resume-yes").addEventListener("click", function () {
+        resumeBar.classList.remove("is-shown");
+        restore(data);
+      });
+      document.getElementById("resume-no").addEventListener("click", function () {
+        resumeBar.classList.remove("is-shown");
+        try { localStorage.removeItem(STORE_KEY); } catch (err) {}
+      });
+    })();
+
+    /* ---------- submit ---------- */
+
+    function industrySummary() {
+      // Only the branch the client actually walked gets serialised, and it
+      // goes into two sheet columns rather than fifty mostly empty ones.
+      var tags = answers["tags_" + industryKey];
+      var lines = [];
+      var detail = form.querySelector('[data-step="detail-' + industryKey + '"]');
+      if (detail) {
+        detail.querySelectorAll("[data-qlabel]").forEach(function (wrap) {
+          var input = wrap.querySelector("input, textarea");
+          var v = input ? (input.value || "").trim() : "";
+          if (v) { lines.push(wrap.getAttribute("data-qlabel") + ":\n" + v); }
+        });
+      }
+      return {
+        tags: Array.isArray(tags) ? tags.join(", ") : "",
+        detail: lines.join("\n\n")
+      };
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!validate()) { return; }
+      finish();
+    });
+
+    function finish() {
+      // Disabling the button is not enough on its own: a dispatched submit
+      // event, or Enter, reaches the form without going through the button.
+      // Without this guard an impatient double click writes two sheet rows
+      // and sends two notification emails.
+      if (submitted) { return; }
+      submitted = true;
+
+      var btn = document.getElementById("ob-submit");
+      if (btn) { btn.disabled = true; btn.textContent = "Sending..."; }
+
+      var fd = new FormData();
+
+      // every typed field, by its own name
+      form.querySelectorAll("input[name], textarea[name]").forEach(function (el) {
+        fd.append(el.name, (el.value || "").trim());
+      });
+
+      // choice grids: arrays get joined so the sheet stays one cell per column
+      Object.keys(answers).forEach(function (name) {
+        if (name.indexOf("tags_") === 0) { return; } // folded into the summary
+        var v = answers[name];
+        fd.append(name, Array.isArray(v) ? v.join(", ") : v);
+      });
+
+      // link collectors become one cell, a line per link, label first so the
+      // notification email reads as a list rather than a wall of URLs
+      form.querySelectorAll("[data-repeat]").forEach(function (b) {
+        var n = b.getAttribute("data-repeat");
+        fd.append(n, readRepeat(n).map(function (r) {
+          return r.label ? r.label + " - " + r.url : r.url;
+        }).join("\n"));
+      });
+
+      var ind = industrySummary();
+      fd.append("industryTags", ind.tags);
+      fd.append("industryDetail", ind.detail);
+
+      var name = form.querySelector("[name=contactFirst]");
+      var nameSpan = document.getElementById("done-name");
+      if (nameSpan && name && name.value) { nameSpan.textContent = ", " + name.value.trim(); }
+
+      clearTimeout(saveTimer);
+      try { localStorage.removeItem(STORE_KEY); } catch (err) {}
+
+      // no-cors: Apps Script will not send CORS headers on the redirect it
+      // issues, so the response is unreadable by design. This is exactly why
+      // the .gs file must never throw: a failure here is completely silent.
+      fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: fd }).catch(function () {});
+
+      // nothing to wait on, so the done panel shows immediately rather than
+      // hanging on a promise that resolves blind
+      var live = visible();
+      current = live.length - 1;
+      render(false);
+      fill.style.width = "100%";
+      if (pill) { pill.classList.remove("is-shown"); }
+    }
+
+    form.querySelectorAll("[data-repeat]").forEach(syncSolo);
+    applyConditionals();
+    render(false);
+  })();
+  </script>
+
+</body>
+</html>
