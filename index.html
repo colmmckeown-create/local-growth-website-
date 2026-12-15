@@ -157,7 +157,8 @@
   .proof { background:var(--color-muted); }
   .proof-head { text-align:center; max-width:560px; margin:0 auto var(--space-2xl); }
   .proof-head .eyebrow { justify-content:center; }
-  .proof-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:28px; max-width:1000px; margin:0 auto; }
+  .proof-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:28px; max-width:1100px; margin:0 auto; }
+  @media (min-width:641px) and (max-width:1040px) { .proof-card:last-child:nth-child(odd) { grid-column:1 / -1; justify-self:center; width:calc(50% - 14px); } }
   .proof-head h2 { font-size:clamp(24px,3.4vw,38px); margin-bottom:var(--space-sm); }
   .proof-card { display:flex; flex-direction:column; background:var(--color-background); border:1px solid var(--color-border); border-radius:14px; padding:14px; box-shadow:var(--shadow-lg); transition:transform 200ms ease, box-shadow 200ms ease; }
   .proof-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-xl); }
@@ -382,6 +383,17 @@
           <div class="who">D.Hennessy Roofing</div>
           <div class="category">Roofing contractor, Dublin</div>
           <div class="stat">Full website rebuild, with service and area pages plus click-to-call and free-quote buttons throughout</div>
+        </div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-shot">
+          <img src="/assets/four-seasons-plantscapes-homepage.jpg" alt="Four Seasons Plantscapes homepage, built by Local Growth" width="1000" height="625" loading="lazy">
+          <a class="visit-badge" href="https://fourseasonsplantscapes.ie/" target="_blank" rel="noopener">Visit live site ↗</a>
+        </div>
+        <div class="body">
+          <div class="who">Four Seasons Plantscapes</div>
+          <div class="category">Landscaping and garden design, Dublin</div>
+          <div class="stat">New site with a free-quote form and click-to-call up front, plus a page for every service and area</div>
         </div>
       </div>
     </div>
