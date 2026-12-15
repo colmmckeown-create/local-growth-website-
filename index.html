@@ -135,12 +135,26 @@
   /* Problem — proven pattern, reused from the live /websites page */
   .problem { background:var(--color-muted); }
   .problem h2 { font-size:clamp(24px,3.4vw,38px); text-align:center; max-width:720px; margin:0 auto var(--space-xl); }
-  .problem-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:var(--space-md); }
-  .problem-card { background:var(--color-background); border:1px solid var(--color-border); border-radius:12px; padding:26px 28px; }
-  .problem-card .before { font-size:13.5px; color:var(--color-secondary); text-decoration:line-through; opacity:0.65; margin-bottom:8px; }
-  .problem-card .after { font-family:var(--f-head); font-weight:700; font-size:17px; display:flex; gap:10px; align-items:flex-start; }
-  .problem-card .after svg { flex:none; width:20px; height:20px; color:var(--color-accent); margin-top:2px; }
-  @media (max-width:760px){ .problem-grid{ grid-template-columns:1fr; } }
+  .pb-cols, .pb-row { display:grid; grid-template-columns:1fr 64px 1.25fr; align-items:stretch; max-width:940px; margin:0 auto; }
+  .pb-cols { font:800 12px var(--f-head); letter-spacing:.14em; text-transform:uppercase; margin-bottom:12px; text-align:center; }
+  .pb-cols .l { color:#6f6b7f; } .pb-cols .r { grid-column:3; color:#9A6408; }
+  .pb-row { margin-bottom:14px; }
+  .pb-row:last-child { margin-bottom:0; }
+  .pb-was { border:2px dashed #cfc3a0; border-radius:16px; padding:18px 22px; font:italic 500 16px var(--f-body); color:#5f5b70; display:flex; align-items:center; gap:12px; }
+  .pb-x { flex:none; width:26px; height:26px; border-radius:50%; background:#f3d8d0; color:#a8432a; font:800 13px/26px var(--f-body); text-align:center; font-style:normal; }
+  .pb-arrow { align-self:center; justify-self:center; width:40px; height:40px; border-radius:50%; background:var(--color-accent); display:grid; place-items:center; font:800 19px var(--f-head); box-shadow:0 8px 18px var(--accent-glow); transition:transform .25s; }
+  .pb-now { background:var(--color-primary); color:#fff; border-radius:16px; padding:18px 22px; font:700 17.5px/1.35 var(--f-head); display:flex; align-items:center; gap:14px; box-shadow:0 14px 30px rgba(8,0,63,.18); transition:transform .25s; }
+  .pb-ic { flex:none; width:40px; height:40px; border-radius:11px; background:rgba(255,192,80,.18); display:grid; place-items:center; font-size:19px; }
+  .pb-row:hover .pb-now { transform:translateX(6px); }
+  .pb-row:hover .pb-arrow { transform:scale(1.12); }
+  @media (max-width:720px){
+    .pb-cols { display:none; }
+    .pb-row { grid-template-columns:1fr; margin-bottom:28px; }
+    .pb-arrow, .pb-row:hover .pb-arrow { transform:rotate(90deg); }
+    .pb-arrow { margin:-8px 0; z-index:1; border:4px solid var(--color-muted); width:44px; height:44px; position:relative; }
+    .pb-row:hover .pb-now { transform:none; }
+  }
+  @media (prefers-reduced-motion:reduce){ .pb-now, .pb-arrow { transition:none; } .pb-row:hover .pb-now { transform:none; } }
 
   /* Solution / system */
   .system h2 { text-align:center; font-size:clamp(24px,3.4vw,38px); max-width:680px; margin:0 auto var(--space-sm); }
@@ -328,24 +342,27 @@
 <section class="problem">
   <div class="wrap">
     <div class="eyebrow" style="justify-content:center;">Sound Familiar?</div>
-    <h2>The way most service businesses experience their website</h2>
-    <div class="problem-grid">
-      <div class="problem-card">
-        <div class="before">"It doesn't bring in enough enquiries"</div>
-        <div class="after"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Built to convert visitors, not just sit there</div>
-      </div>
-      <div class="problem-card">
-        <div class="before">"My web guy never gets back to me"</div>
-        <div class="after"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>We're in your corner — updates handled for you</div>
-      </div>
-      <div class="problem-card">
-        <div class="before">"I worry the price creeps up"</div>
-        <div class="after"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Cancel anytime. Your price is locked in</div>
-      </div>
-      <div class="problem-card">
-        <div class="before">"It's slow, and doesn't show up on Google"</div>
-        <div class="after"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Fast, optimised, and built to be found</div>
-      </div>
+    <h2>The way most service businesses experience <span class="hl">their website</span></h2>
+    <div class="pb-cols" aria-hidden="true"><span class="l">What we hear</span><span class="r">What you get with us</span></div>
+    <div class="pb-row">
+      <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"It doesn't bring in enough enquiries"</div>
+      <div class="pb-arrow" aria-hidden="true">&#8594;</div>
+      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#127919;</span>Built to convert visitors, not just sit there</div>
+    </div>
+    <div class="pb-row">
+      <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"My web guy never gets back to me"</div>
+      <div class="pb-arrow" aria-hidden="true">&#8594;</div>
+      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#129309;</span>We're in your corner: updates handled for you</div>
+    </div>
+    <div class="pb-row">
+      <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"I worry the price creeps up"</div>
+      <div class="pb-arrow" aria-hidden="true">&#8594;</div>
+      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#128274;</span>Cancel anytime. Your price is locked in</div>
+    </div>
+    <div class="pb-row">
+      <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"It's slow, and doesn't show up on Google"</div>
+      <div class="pb-arrow" aria-hidden="true">&#8594;</div>
+      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#9889;</span>Fast, optimised, and built to be found</div>
     </div>
   </div>
 </section>
