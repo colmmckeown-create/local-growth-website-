@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book a free 15-minute call | Local Growth Websites</title>
+  <meta name="description" content="Watch the short video, then book a free 15-minute call with Colm about your website." />
+  <!-- Hidden from Google on purpose: you send traffic here directly. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#08003f" />
+  <link rel="icon" href="/watch/assets/local-growth-icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:ital,wght@0,600;0,700;1,700&display=swap" />
+  <link rel="stylesheet" href="/watch/css/style.css" />
+  <link rel="stylesheet" href="/watch/css/landing.css" />
+  <link rel="stylesheet" href="/watch/css/brand.css" />
+</head>
+<body>
+
+  <!-- Ad landing page: no nav links, so the only way forward is the calendar -->
+  <header class="nav lp-nav" id="nav">
+    <div class="wrap nav-in">
+      <span class="wordmark"><span class="wm-main">Local Growth</span><span class="wm-sub">Websites</span></span>
+      <a href="#book" class="btn btn-blue btn-sm lp-cta">Book a call</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ HERO + VSL (glow style) ============
+         Deep navy with soft glows in your brand colour, a faint grid, a thin-line kicker,
+         a white headline with an italic gradient tail (.grad), the VSL, then one big CTA
+         + proof row. Colours come from --blue / --glow in css/landing.css (glow section).
+         Classic style instead: remove "gl-hero" from the section and "gl-vsl" from the video. -->
+    <section class="hero lp-hero gl-hero">
+      <div class="gl-bg" aria-hidden="true"></div>
+      <div class="wrap">
+        <!-- Kicker: who it's for, short, e.g. "For Australian roofing businesses" -->
+        <h1 class="kicker gl-kicker">For Irish service businesses</h1>
+        <!-- Headline: the outcome. Put the second half in .grad for the italic gradient tail.
+             e.g. "Your next $50k of work <span class="grad">is scrolling Facebook.</span>" -->
+        <p class="hero-h1">Your website should deliver enquiries. <span class="grad">Not just sit there.</span></p>
+        <p class="hero-sub">Watch the short video, then book a free 15-minute call. You'll be speaking with me, Colm, not a sales team.</p>
+
+        <!-- VSL. Empty data-vsl = "Video coming soon". It autoplays muted behind the poster, one tap = from the top with sound, no skipping ahead.
+             Bunny Stream (recommended): data-vsl-host="bunny" data-vsl="<video ID>" data-bunny-cdn="<CDN hostname, e.g. vz-1a2b3c4d-5e6.b-cdn.net>"
+             Vimeo: data-vsl-host="vimeo" data-vsl="<the number at the end of the Vimeo link>"
+             Anything else: data-vsl-host="file" data-vsl="<direct .mp4 or .m3u8 link>" -->
+        <div class="win win-dark vsl gl-vsl">
+          <div class="win-bar"><i></i><i></i><i></i><span class="win-title">Local Growth Websites</span></div>
+          <div class="vsl-screen">
+            <button class="vsl-btn" type="button" data-vsl-host="bunny" data-vsl="" data-bunny-cdn="" data-vsl-name="Main VSL" aria-label="Play the video with sound">
+              <img src="/watch/assets/vsl-poster.jpg" alt="" width="1600" height="900" fetchpriority="high" />
+              <span class="vsl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>
+              <span class="vsl-soon">Video coming soon</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="gl-cta">
+          <a href="#book" class="btn btn-blue btn-xl">Book a free 15-minute call <span class="arr" aria-hidden="true">→</span></a>
+          <div class="proof-row">
+            <span class="proof-stars" aria-label="5 star reviews">★★★★★</span>
+            <span class="proof-text">5.0 on Google from 9 reviews</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BOOK ============ -->
+    <section class="sec sec-white lp-book" id="book">
+      <div class="wrap">
+        <p class="lp-step lp-step-light"><span>01</span>Quick check, then pick a time</p>
+        <h2 class="lp-title">Book your free 15-minute call.</h2>
+        <p class="lp-lede">Three quick taps first, so I don't waste your time. If I can help, grab a time that suits.</p>
+
+        <!-- Fit check (js/qualify.js). The calendar below stays hidden until they pass. -->
+        <div class="lp-qz" id="qz">
+          <div class="win">
+            <div class="win-bar"><i></i><i></i><i></i><span class="win-title">Quick check · 15 seconds</span></div>
+            <div class="qz-body">
+              <div class="qz-prog" aria-hidden="true"><span></span></div>
+              <p class="qz-count">Question 1 of 3</p>
+
+              <fieldset class="qz-step" data-q="business">
+                <legend>What kind of business do you run?</legend>
+                <div class="qz-opts qz-opts-wrap">
+                  <button type="button" class="qz-opt" data-v="trades" aria-pressed="false">Trades or construction</button>
+                  <button type="button" class="qz-opt" data-v="outdoor" aria-pressed="false">Landscaping or gardening</button>
+                  <button type="button" class="qz-opt" data-v="personal" aria-pressed="false">Barber, beauty or fitness</button>
+                  <button type="button" class="qz-opt" data-v="health" aria-pressed="false">Health or dental</button>
+                  <button type="button" class="qz-opt" data-v="professional" aria-pressed="false">Professional services</button>
+                  <button type="button" class="qz-opt" data-v="other" aria-pressed="false">Another service business</button>
+                  <button type="button" class="qz-opt" data-v="shop" aria-pressed="false">Online shop</button>
+                </div>
+              </fieldset>
+              <fieldset class="qz-step" data-q="trading" hidden>
+                <legend>How long have you been trading?</legend>
+                <div class="qz-opts">
+                  <button type="button" class="qz-opt" data-v="under-1" aria-pressed="false">Under 12 months</button>
+                  <button type="button" class="qz-opt" data-v="1-3" aria-pressed="false">1 to 3 years</button>
+                  <button type="button" class="qz-opt" data-v="3-10" aria-pressed="false">3 to 10 years</button>
+                  <button type="button" class="qz-opt" data-v="10+" aria-pressed="false">Over 10 years</button>
+                </div>
+                <button type="button" class="qz-back" data-back>← Back</button>
+              </fieldset>
+              <fieldset class="qz-step" data-q="budget" hidden>
+                <legend>Does the price suit you?</legend>
+                <p class="qz-hint">Websites start from €2,000, and the Care Plan is €99 a month. Both plus VAT.</p>
+                <div class="qz-opts qz-opts-stack">
+                  <button type="button" class="qz-opt" data-v="yes" aria-pressed="false">Yes, that suits</button>
+                  <button type="button" class="qz-opt" data-v="talk" aria-pressed="false">Not sure, I'd like to talk it through</button>
+                  <button type="button" class="qz-opt" data-v="no" aria-pressed="false">No, not right now</button>
+                </div>
+                <button type="button" class="qz-back" data-back>← Back</button>
+              </fieldset>
+
+              <div class="qz-step qz-no" data-end="1" hidden>
+                <p class="qz-legend">Straight answer: I'm probably not the right fit just now.</p>
+                <p data-why="business">I build websites for service businesses. An online shop needs someone who does that every day, and you'd be better off with them.</p>
+                <p data-why="trading">In your first year, your money is usually better spent on getting your first customers. Come back to me when you're a bit more settled.</p>
+                <p data-why="budget">No problem at all. I'd rather you waited until it's comfortable than stretched for it.</p>
+                <p>Think I've got that wrong? Send me an email and tell me about the business.</p>
+                <div class="qz-no-acts">
+                  <a class="btn btn-dark" href="mailto:colm@localgrowthwebsites.ie">Email Colm</a>
+                </div>
+                <button type="button" class="qz-back" data-back>← Change an answer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-cal" id="lp-cal" hidden>
+          <p class="qz-hi">Sounds good. Pick a time that suits.</p>
+          <div class="win">
+            <div class="win-bar"><i></i><i></i><i></i><span class="win-title">Free 15-minute call with Colm</span></div>
+            <div class="win-body cal-body">
+              <div id="cal-embed" class="cal-embed" data-theme="light" data-gated>
+                <p class="cal-loading">Loading the calendar…</p>
+              </div>
+            </div>
+          </div>
+          <p class="cal-alt">Calendar not loading? <a href="https://go.localgrowth.ie/widget/booking/EakcrWWNZ55b6DJUoXNq" target="_blank" rel="noopener">Open it in a new tab</a>. Wrong answer somewhere? <button type="button" class="qz-redo" data-redo>Go back and change it</button>.</p>
+        </div>
+
+        <div class="lp-meta">
+          <div class="book-who">
+            <img src="/watch/assets/colm-headshot-300.jpg" alt="Colm McKeown" width="300" height="300" loading="lazy" />
+            <p><b>You'll be speaking with Colm.</b><span>No sales team, no pressure.</span></p>
+          </div>
+          <ul class="trust lp-trust">
+            <li>You know the price before we start</li>
+            <li>Built in 5 to 10 business days</li>
+            <li>Cancel the Care Plan anytime</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONIALS ============ -->
+    <section class="sec sec-black" id="clients">
+      <div class="wrap">
+        <div class="label label-dark"><span class="n">02</span>Recent work</div>
+        <div class="sec-head"><h2>Three real websites.</h2><p>All live today. Look them up yourself.</p></div>
+        <div class="lg-work"><figure><img src="/watch/assets/hero-curlys-barbers.jpg" alt="Curly's Barbers homepage" width="1000" height="625" loading="lazy" /><figcaption><b>Curly's Barbers</b><span>Online booking built in. Live and taking bookings.</span></figcaption></figure><figure><img src="/watch/assets/dhennessy-roofing-homepage.jpg" alt="D.Hennessy Roofing homepage" width="1000" height="625" loading="lazy" /><figcaption><b>D.Hennessy Roofing</b><span>Full rebuild. Service and area pages, with call and quote buttons throughout.</span></figcaption></figure><figure><img src="/watch/assets/four-seasons-plantscapes-homepage.jpg" alt="Four Seasons Plantscapes homepage" width="1000" height="625" loading="lazy" /><figcaption><b>Four Seasons Plantscapes</b><span>Free-quote form up front, and a page for every service and area.</span></figcaption></figure></div>
+        <h3 class="lg-sub">What people say about working with me</h3>
+        <div class="reviews"><figure class="rv"><figcaption class="rv-head"><span class="rv-av lg-av" aria-hidden="true">T</span><span class="rv-who"><b>Taylor Dolan</b><span class="rv-stars" aria-label="5 out of 5 stars">★★★★★</span></span><svg class="rv-g" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg></figcaption><blockquote>I’ve had very good experience with colm , he is making my experience very easy and comfortable and resolves any situation with extreme speed , couldn’t recommend any higher ✅✅</blockquote></figure><figure class="rv"><figcaption class="rv-head"><span class="rv-av lg-av" aria-hidden="true">L</span><span class="rv-who"><b>Leinster Gas ltd</b><span class="rv-stars" aria-label="5 out of 5 stars">★★★★★</span></span><svg class="rv-g" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg></figcaption><blockquote>Colm at Local Growth has already helped our business grow in such a short amount of time, a really cool and communicative guy. I would recommend Local Growth to all of my friends starting a business or ones that already have a business and are looking to take the next step!</blockquote></figure><figure class="rv"><figcaption class="rv-head"><span class="rv-av lg-av" aria-hidden="true">E</span><span class="rv-who"><b>Emma Casey</b><span class="rv-stars" aria-label="5 out of 5 stars">★★★★★</span></span><svg class="rv-g" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg></figcaption><blockquote>5 star's all round for Colm &amp; Local Growth. Excellent service. Would definitely recommend to any business</blockquote></figure></div>
+        <p class="lg-note">Google reviews for Local Growth, which also runs a Google review service for local businesses.</p>
+      </div>
+    </section>
+
+    <!-- ============ WHAT YOU GET ============ -->
+    <section class="sec sec-white" id="system">
+      <div class="wrap">
+        <div class="label"><span class="n">03</span>What you get</div>
+        <div class="sec-head">
+          <h2>One website. One Care Plan.</h2>
+          <p>A website built to bring in enquiries, and someone to look after it every month. You get on with the job.</p>
+        </div>
+
+        <div class="lp-grid">
+          <article class="lp-card">
+            <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></svg></span>
+            <h3>Easy on a phone</h3>
+            <p>Most people will find you on their phone. They can read it, trust it and ring you in a tap or two.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
+            <h3>Built for enquiries</h3>
+            <p>Every page makes it simple to call you or ask for a quote.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+            <h3>Never miss an enquiry</h3>
+            <p>You get a WhatsApp for every new enquiry. Miss a call, and we text them back.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+            <h3>A report every month</h3>
+            <p>See how many people visited and how many got in touch.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 3v4M17 3v4"/><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M9 14l2 2 4-4"/></svg></span>
+            <h3>Looked after for you</h3>
+            <p>Updates, security, daily backups, and up to 1 hour a month adding your content.</p>
+          </article>
+          <article class="lp-card lp-card-bonus">
+            <span class="bonus">Price</span>
+            <h3>From €2,000 + VAT</h3>
+            <p>Plus €99 a month + VAT for the Care Plan, which comes with every website. Cancel anytime, and your price is locked in for as long as you stay.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="sec sec-grey" id="faq">
+      <div class="wrap faq-wrap">
+        <div class="faq-side">
+          <div class="label"><span class="n">04</span>FAQ</div>
+          <h2>Straight answers.</h2>
+          <p>Anything else, ask me on the call.</p>
+          <a href="#book" class="btn btn-dark">Book a call <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>How do I know it will pay for itself?</summary>
+            <div class="faq-a"><p>Think about what one job is worth to you. One extra job every few months could cover it. And it doesn't get forgotten about after it goes live: I keep it updated, secure and backed up.</p></div>
+          </details>
+          <details>
+            <summary>Will the price creep up?</summary>
+            <div class="faq-a"><p>No. The website price depends on how many pages you need and how much content we move over, and you agree it before we start. Your Care Plan price is locked in for as long as you stay. Your domain name is the one thing you pay for directly.</p></div>
+          </details>
+          <details>
+            <summary>I don't have time to send you content.</summary>
+            <div class="faq-a"><p>That's what the Care Plan is for. Send me what you have, and I'll put it on the website. Up to 1 hour a month is included.</p></div>
+          </details>
+          <details>
+            <summary>I already have a website. Why would I need this?</summary>
+            <div class="faq-a"><p>The question is whether it's bringing in enquiries. If it is, I'll tell you to keep it.</p></div>
+          </details>
+          <details>
+            <summary>How do I pay?</summary>
+            <div class="faq-a"><p>Half to get started, and half before the website goes live. You get up to 3 rounds of changes along the way.</p></div>
+          </details>
+          <details>
+            <summary>Can I cancel the Care Plan?</summary>
+            <div class="faq-a"><p>Yes, anytime.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLOSING CTA ============ -->
+    <section class="sec sec-black lp-close">
+      <div class="wrap">
+        <img class="lp-close-av" src="/watch/assets/colm-headshot-300.jpg" alt="Colm McKeown" width="300" height="300" loading="lazy" />
+        <h2>Let's get your website working for you.</h2>
+        <p>15 minutes, free. I'll tell you what I'd fix first, and if you don't need a new website I'll tell you that too.</p>
+        <a href="#book" class="btn btn-blue">Book a call <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot lp-foot">
+    <div class="wrap foot-bottom">
+      <span>© <span id="yr">2026</span> Local Growth · Dublin, Ireland</span>
+      <span><a href="https://www.localgrowthwebsites.ie/privacy.html" target="_blank" rel="noopener">Privacy</a></span>
+    </div>
+  </footer>
+
+  <!-- Mobile sticky CTA -->
+  <a href="#book" class="sticky-cta" id="sticky-cta">Book a call <span aria-hidden="true">→</span></a>
+
+  <!-- Video lightbox -->
+  <div class="modal" id="video-modal" aria-hidden="true" role="dialog" aria-label="Video">
+    <button class="modal-x" type="button" aria-label="Close video">✕</button>
+    <div class="modal-frame" id="modal-frame"></div>
+  </div>
+
+  <script src="/watch/js/main.js"></script>
+  <script src="/watch/js/qualify.js"></script>
+</body>
+</html>
