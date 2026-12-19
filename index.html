@@ -91,8 +91,7 @@
   @media (max-width:480px){ .logo svg{ width:220px; height:auto; } }
 
   /* Hero — proof-led split: headline left, real client sites floating right */
-  .hero { position:relative; overflow:hidden; background:radial-gradient(1200px 520px at 85% -10%, rgba(255,192,80,.38), transparent 60%), linear-gradient(180deg,#fff7e0 0%, #fff 78%); }
-  .hero::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(8,0,63,.09) 1.2px, transparent 1.2px); background-size:26px 26px; -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 70%); mask-image:linear-gradient(180deg,#000 0%,transparent 70%); pointer-events:none; }
+  .hero { position:relative; overflow:hidden; background:linear-gradient(180deg,#fff7e0 0%, #fff 78%); }
   .hero-grid { position:relative; display:grid; grid-template-columns:1.3fr 1fr; gap:36px; align-items:center; padding-block:clamp(48px,8vh,88px) clamp(56px,9vh,96px); }
   .hero .eyebrow { justify-content:flex-start; }
   .hero h1 { font-size:clamp(2.1rem,3.9vw,3.1rem); font-weight:800; }
@@ -121,7 +120,6 @@
   .bf .bar em { margin-left:8px; flex:1; background:#fff; border-radius:99px; font:500 11px var(--f-body); color:#8b8470; padding:3px 12px; font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .bf img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; object-position:top; }
   .hero-chip { position:absolute; z-index:6; background:#fff; color:var(--color-primary); border-radius:14px; box-shadow:0 14px 34px rgba(8,0,63,.2); padding:12px 16px; font:600 13.5px var(--f-body); display:flex; align-items:center; gap:10px; }
-  .hero-chip .ic { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:17px; background:#e9f9ee; }
   .hero-chip small { display:block; font:500 12px var(--f-body); color:var(--color-secondary); }
   .hero-chip.c1 { top:-8px; right:2%; animation:heroPop 6s ease-in-out infinite; }
   .hero-chip.c2 { bottom:34px; right:-2%; animation:heroPop 6s ease-in-out 1.6s infinite; }
@@ -146,7 +144,6 @@
   .pb-x { flex:none; width:26px; height:26px; border-radius:50%; background:#f3d8d0; color:#a8432a; font:800 13px/26px var(--f-body); text-align:center; font-style:normal; }
   .pb-arrow { align-self:center; justify-self:center; width:40px; height:40px; border-radius:50%; background:var(--color-accent); display:grid; place-items:center; font:800 19px var(--f-head); box-shadow:0 8px 18px var(--accent-glow); transition:transform .25s; }
   .pb-now { background:var(--color-primary); color:#fff; border-radius:16px; padding:18px 22px; font:700 17.5px/1.35 var(--f-head); display:flex; align-items:center; gap:14px; box-shadow:0 14px 30px rgba(8,0,63,.18); transition:transform .25s; }
-  .pb-ic { flex:none; width:40px; height:40px; border-radius:11px; background:rgba(255,192,80,.18); display:grid; place-items:center; font-size:19px; }
   .pb-row:hover .pb-now { transform:translateX(6px); }
   .pb-row:hover .pb-arrow { transform:scale(1.12); }
   @media (max-width:720px){
@@ -367,7 +364,7 @@
     <div class="hero-copy">
       <div class="eyebrow">For Irish Service Businesses</div>
       <h1>Your website should <span class="hl">deliver enquiries.</span></h1>
-      <p class="sub">Not just sit there. Local Growth Websites builds modern websites backed by a Care Plan that keeps them working, built to turn visitors into enquiries, not just look nice.</p>
+      <p class="sub">Local Growth Websites builds modern websites that make it easy for customers to get in touch, with a Care Plan that keeps them working.</p>
       <div class="hero-ctas">
         <a href="#contact" class="btn btn-primary">Book A Call</a>
         <a href="#proof" class="btn btn-secondary">See Our Work</a>
@@ -379,11 +376,11 @@
       <p class="hero-note">Websites from €2,000 · 5-10 business day turnaround · Care Plan from €99/month</p>
     </div>
     <div class="hero-stage" aria-hidden="true">
-      <div class="hero-chip c1"><span class="ic">&#128242;</span><div>New enquiry<small>sent to your WhatsApp, instantly</small></div></div>
+      <div class="hero-chip c1"><div>New enquiry<small>sent to your WhatsApp, instantly</small></div></div>
       <div class="bf s1"><div class="bar"><i></i><i></i><i></i><em>curlysbarbers.ie</em></div><img src="/assets/hero-curlys-barbers.jpg" alt="" width="900" height="562"></div>
       <div class="bf s2"><div class="bar"><i></i><i></i><i></i><em>dhennessyroofing.ie</em></div><img src="/assets/dhennessy-roofing-homepage.jpg" alt="" width="1000" height="625"></div>
       <div class="bf s3"><div class="bar"><i></i><i></i><i></i><em>fourseasonsplantscapes.ie</em></div><img src="/assets/hero-four-seasons-plantscapes.jpg" alt="" width="1000" height="625"></div>
-      <div class="hero-chip c2"><span class="ic" style="background:#fff4d6">&#11088;</span><div>5.0 Google rating<small>from 9 reviews</small></div></div>
+      <div class="hero-chip c2"><div>5.0 Google rating<small>from 9 reviews</small></div></div>
     </div>
   </div>
 </section>
@@ -396,22 +393,22 @@
     <div class="pb-row">
       <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"It doesn't bring in enough enquiries"</div>
       <div class="pb-arrow" aria-hidden="true">&#8594;</div>
-      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#127919;</span>Built to convert visitors, not just sit there</div>
+      <div class="pb-now">Built to turn visitors into enquiries</div>
     </div>
     <div class="pb-row">
       <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"My web guy never gets back to me"</div>
       <div class="pb-arrow" aria-hidden="true">&#8594;</div>
-      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#129309;</span>We're in your corner: updates handled for you</div>
+      <div class="pb-now">We're in your corner: updates handled for you</div>
     </div>
     <div class="pb-row">
       <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"I worry the price creeps up"</div>
       <div class="pb-arrow" aria-hidden="true">&#8594;</div>
-      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#128274;</span>Cancel anytime. Your price is locked in</div>
+      <div class="pb-now">Cancel anytime. Your price is locked in</div>
     </div>
     <div class="pb-row">
       <div class="pb-was"><span class="pb-x" aria-hidden="true">&#10005;</span>"It's slow, and doesn't show up on Google"</div>
       <div class="pb-arrow" aria-hidden="true">&#8594;</div>
-      <div class="pb-now"><span class="pb-ic" aria-hidden="true">&#9889;</span>Fast, optimised, and built to be found</div>
+      <div class="pb-now">Fast, optimised, and built to be found</div>
     </div>
   </div>
 </section>
@@ -624,7 +621,7 @@
     <h2>Fair questions, straight answers</h2>
     <div class="faq-item">
       <h4>How do I know the website will pay for itself?</h4>
-      <p>Fair question. If your new website brought in just one extra job every few months, it would have paid for itself many times over. Our job isn't just to build it — it's to keep it updated, secure, backed up, and changed whenever you need, so it keeps generating work instead of becoming something that's forgotten about.</p>
+      <p>Fair question. If your new website brought in just one extra job every few months, it would have paid for itself many times over. After launch we keep it updated, secure, backed up, and changed whenever you need, so it keeps generating work instead of becoming something that's forgotten about.</p>
     </div>
     <div class="faq-item">
       <h4>I don't have time to send over content — will I still get much from it?</h4>
